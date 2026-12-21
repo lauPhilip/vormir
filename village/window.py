@@ -4,19 +4,32 @@ from world import World
 TILE = 64
 GRASS = (106, 153, 78)
 GRASS_DARK = (96, 143, 70)
+SOIL = (121, 85, 61)
 
 COLORS = {
-    "planted": (121, 85, 61),     # brown soil
+    "planted": (140, 190, 80),
     "growing": (167, 201, 87),    # light green
     "ripe": (233, 196, 106),      # gold
 }
+
+HEIGHTS = {
+    "planted": 8,
+    "growing": 24,
+    "ripe": 40}
+
+def draw_wheat(screen, left, top, stage):
+    height = HEIGHTS[stage]
+    color = COLORS[stage]
+    middle = left + TILE // 2
+    bottom = top + TILE - 8
+    pygame.draw.line(screen, color, (middle, bottom), (middle, bottom - height), 6)
 
 def draw(screen, world):
     for y in range(world.height):
         for x in range(world.width):
             if (x, y) in world.crops:
                 crop = world.crops[x,y]
-                color = COLORS[crop.stage]
+                color = SOIL
             elif (x + y) % 2 == 0:
                 color = GRASS
             else:
@@ -24,6 +37,8 @@ def draw(screen, world):
             left = x * TILE
             top = y * TILE
             pygame.draw.rect(screen, color, (left, top, TILE, TILE))
+            if (x, y) in world.crops:
+                draw_wheat(screen, left, top, stage=crop.stage)
 
 def main():
     world = World(width=10, height=10)
