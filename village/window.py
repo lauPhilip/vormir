@@ -17,11 +17,10 @@ def draw(screen, world):
             if (x, y) in world.crops:
                 crop = world.crops[x,y]
                 color = COLORS[crop.stage]
+            elif (x + y) % 2 == 0:
+                color = GRASS
             else:
-                if (x + y) % 2 == 0:
-                    color = GRASS
-                else:
-                    color = GRASS_DARK
+                color = GRASS_DARK
             left = x * TILE
             top = y * TILE
             pygame.draw.rect(screen, color, (left, top, TILE, TILE))
