@@ -1,0 +1,1498 @@
+{
+  "title": "Vormir: architecture, feature map and roadmap",
+  "as_of": "2026-12-22",
+  "libraries": [
+    {
+      "when": "Now",
+      "library": "pygame-ce",
+      "used_for": "Window, drawing, input, sprites",
+      "notes": "Community edition of Pygame, installed as pygame-ce and imported as pygame. Latest release 2.5.8 (August 2026). The original pygame has had no release since 2.6.1 in September 2024 and has no builds for Python 3.14 or newer. Uninstall pygame before installing it, since the two cannot coexist."
+    },
+    {
+      "when": "Now",
+      "library": "pytest",
+      "used_for": "One test at a time",
+      "notes": "You already use it. Engine code with no drawing is easy to test."
+    },
+    {
+      "when": "Now",
+      "library": "Python standard library",
+      "used_for": "random, dataclasses, enum, json, pathlib, collections.deque, heapq",
+      "notes": "Covers seeded randomness, entity records, config files, search queues and A* priority queues without extra installs."
+    },
+    {
+      "when": "Engine split",
+      "library": "ruff",
+      "used_for": "Formatting and lint",
+      "notes": "Optional. One fast tool that keeps style consistent as the code grows."
+    },
+    {
+      "when": "Engine split",
+      "library": "sqlite3 (standard library)",
+      "used_for": "Event log and saves",
+      "notes": "A single file database, already part of Python."
+    },
+    {
+      "when": "World map",
+      "library": "opensimplex or your own noise",
+      "used_for": "Terrain and biomes",
+      "notes": "Writing value noise yourself is a good lesson. Use a library only if you want smoother terrain quickly. Check its current version when you get there."
+    },
+    {
+      "when": "World map",
+      "library": "numpy",
+      "used_for": "Large tile arrays",
+      "notes": "Optional and only if plain lists become slow. Do not add it before you measure a problem."
+    },
+    {
+      "when": "Web stage",
+      "library": "FastAPI and uvicorn",
+      "used_for": "Server around the engine",
+      "notes": "Serves world state and accepts commands. WebSocket support is built in."
+    },
+    {
+      "when": "Web stage",
+      "library": "three.js",
+      "used_for": "The 3D hexagon globe",
+      "notes": "Runs in the browser, not in Python. Draws the sphere from tile data the server sends."
+    }
+  ],
+  "tick_order": [
+    {
+      "order": "1",
+      "system": "Time",
+      "does": "Advance the clock: hour, day, season, year"
+    },
+    {
+      "order": "2",
+      "system": "Nature",
+      "does": "Weather, wind, temperature, moon, tides, rivers, ice, soil, regrowth, crop and tree stages, spoilage, pests, migrations, ecology"
+    },
+    {
+      "order": "3",
+      "system": "Needs",
+      "does": "Hunger, thirst, energy and mood drift, sickness spreads"
+    },
+    {
+      "order": "4",
+      "system": "Decisions",
+      "does": "Each villager scores options and picks a task"
+    },
+    {
+      "order": "5",
+      "system": "Movement",
+      "does": "Pathfinding and one step along the path"
+    },
+    {
+      "order": "6",
+      "system": "Work",
+      "does": "Harvest, carry, build, cook, craft, teach, research"
+    },
+    {
+      "order": "7",
+      "system": "Social",
+      "does": "Bonds, gossip, courtship, helping, mentoring, crime"
+    },
+    {
+      "order": "8",
+      "system": "Economy",
+      "does": "Sales, prices, wages, shared ventures, inheritance"
+    },
+    {
+      "order": "9",
+      "system": "Settlements",
+      "does": "Membership, stages, planner, guilds, assembly, knowledge"
+    },
+    {
+      "order": "10",
+      "system": "Relations",
+      "does": "Liking between settlements, alliances, jealousy, raids, news"
+    },
+    {
+      "order": "11",
+      "system": "Life cycle",
+      "does": "Births, ageing, deaths, role choice at adulthood"
+    },
+    {
+      "order": "12",
+      "system": "Chronicle",
+      "does": "Turn this tick's events into log lines, eras and bookmarks"
+    }
+  ],
+  "folder_structure": [
+    "vormir/",
+    "  README.md",
+    "  HANDOVER.md",
+    "  ROADMAP.md",
+    "  VORMIR_DESIGN.md            this document",
+    "  pyproject.toml",
+    "  main.py                     starts the Pygame view",
+    "  config/",
+    "    tuning.json               every rate, price and threshold",
+    "    names.json                first names, bynames, place name parts",
+    "    roles.json                roles, what they need, what unlocks them",
+    "    regions.json              biomes, their rules and cloth colours",
+    "    advancements.json         the five knowledge tracks",
+    "  assets/",
+    "    sprites/                  the unzipped sprite set",
+    "  engine/                     pure Python, never imports pygame",
+    "    engine.py                 the tick: runs systems in order",
+    "    world.py                  tiles, neighbours, wrapping",
+    "    worldgen.py               noise, biomes, regions",
+    "    clock.py                  hours, days, seasons",
+    "    rng.py                    one seeded random source",
+    "    events.py                 event records and the log",
+    "    commands.py               what a view may ask the engine to do",
+    "    save.py                   save, load, replay",
+    "    entities/",
+    "      villager.py  animal.py  building.py  settlement.py  item.py  house.py",
+    "    systems/",
+    "      time_system.py  weather.py  sky.py  water.py  soil.py  wildlife.py",
+    "      growth.py  needs.py  decisions.py",
+    "      movement.py  work.py  social.py  family.py  economy.py",
+    "      settlements.py  law.py  knowledge.py  relations.py  threats.py",
+    "      chronicle.py",
+    "    algorithms/",
+    "      scoring.py              utility scoring",
+    "      pathfinding.py          breadth-first search and A*",
+    "      flood_fill.py           nearest resource, territory",
+    "      components.py           grouping houses into settlements",
+    "      spreading.py            sickness, gossip, fire, mood",
+    "      noise.py  voronoi.py    world generation",
+    "      namegen.py              names for people and places",
+    "  view_pygame/                everything that draws",
+    "    app.py                    window and main loop",
+    "    camera.py  input.py",
+    "    sprites.py                loading, scaling, recolouring",
+    "    render_world.py  render_entities.py",
+    "    hud.py                    click panel, top bar, buttons",
+    "    family_tree.py  graphs.py",
+    "  server/                     web stage",
+    "    app.py                    FastAPI and WebSocket",
+    "    protocol.py               messages between server and browser",
+    "  web/                        web stage",
+    "    index.html  globe.js  hexsphere.js",
+    "  tools/",
+    "    replay.py  inspect_save.py",
+    "  tests/",
+    "    engine/                   mirrors the engine folders",
+    "    algorithms/"
+  ],
+  "features": [
+    {
+      "system": "World",
+      "feature": "Tile grid",
+      "what": "Flat tiles the sim runs on",
+      "depends_on": "-",
+      "algorithm": "Grid",
+      "lesson": "3"
+    },
+    {
+      "system": "World",
+      "feature": "Neighbours question",
+      "what": "The sim asks the world for a tile's neighbours and never computes them",
+      "depends_on": "Tile grid",
+      "algorithm": "Adjacency",
+      "lesson": "6, 13"
+    },
+    {
+      "system": "World",
+      "feature": "Wrapping map and poles",
+      "what": "East joins west, ice at top and bottom",
+      "depends_on": "Neighbours question",
+      "algorithm": "Modulo",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "World",
+      "feature": "Biomes as domains",
+      "what": "Forest, tundra, coast, steppe, marsh, mountain with own rules",
+      "depends_on": "World generation",
+      "algorithm": "Noise maps",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "World",
+      "feature": "World generation",
+      "what": "Terrain from a seed",
+      "depends_on": "Seeded randomness",
+      "algorithm": "Noise maps, Voronoi",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "World",
+      "feature": "Caves",
+      "what": "Dark biome with ore, crystals, mushrooms, warm in winter",
+      "depends_on": "Biomes",
+      "algorithm": "Flood fill for light",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "World",
+      "feature": "Fog of the map",
+      "what": "Unknown tiles hidden until scouted",
+      "depends_on": "Scout role",
+      "algorithm": "Flood fill",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "World",
+      "feature": "Weather and disasters",
+      "what": "Rain, snow, storms, drought, fire",
+      "depends_on": "Time",
+      "algorithm": "Spreading model",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "World",
+      "feature": "Ecology",
+      "what": "Overuse of forest, game and fish has consequences",
+      "depends_on": "Regrowth",
+      "algorithm": "Predator and prey",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "World",
+      "feature": "Hexagon sphere",
+      "what": "True globe drawn in 3D",
+      "depends_on": "Neighbours question",
+      "algorithm": "Subdivided icosahedron",
+      "lesson": "24"
+    },
+    {
+      "system": "Time",
+      "feature": "Day and night",
+      "what": "Night triggers sleep",
+      "depends_on": "Clock",
+      "algorithm": "State machine",
+      "lesson": "5 to 7"
+    },
+    {
+      "system": "Time",
+      "feature": "Seasons",
+      "what": "Drive crops, winter pressure, festivals",
+      "depends_on": "Clock",
+      "algorithm": "State machine",
+      "lesson": "5 to 7"
+    },
+    {
+      "system": "Time",
+      "feature": "Eras",
+      "what": "Periods named by what defined them",
+      "depends_on": "Chronicle",
+      "algorithm": "Template grammar",
+      "lesson": "23"
+    },
+    {
+      "system": "Time",
+      "feature": "World events",
+      "what": "Comet, plague, decade without summer",
+      "depends_on": "Seasons",
+      "algorithm": "Seeded randomness",
+      "lesson": "24"
+    },
+    {
+      "system": "Resources",
+      "feature": "Harvesting",
+      "what": "Trees, rocks, bushes leave a depleted form and drop an item",
+      "depends_on": "Tile grid",
+      "algorithm": "State machine",
+      "lesson": "4, 8, 11"
+    },
+    {
+      "system": "Resources",
+      "feature": "Regrowth",
+      "what": "Stump to sapling to tree, bushes refill, rocks run out",
+      "depends_on": "Harvesting",
+      "algorithm": "State machine",
+      "lesson": "4, 8, 11"
+    },
+    {
+      "system": "Resources",
+      "feature": "Carrying and stockpile",
+      "what": "Goods are carried and stored",
+      "depends_on": "Harvesting",
+      "algorithm": "-",
+      "lesson": "4, 8, 11"
+    },
+    {
+      "system": "Resources",
+      "feature": "Food chain",
+      "what": "Wheat to flour to bread, milk to cheese",
+      "depends_on": "Cook, water mill",
+      "algorithm": "State machine",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Resources",
+      "feature": "Spoilage",
+      "what": "Raw food spoils, cooked and stored food keeps",
+      "depends_on": "Stockpile",
+      "algorithm": "Timers",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Buildings",
+      "feature": "Build stages",
+      "what": "Foundation, frame, finished as materials arrive",
+      "depends_on": "Carrying",
+      "algorithm": "State machine",
+      "lesson": "4, 8, 11"
+    },
+    {
+      "system": "Buildings",
+      "feature": "Housing capacity",
+      "what": "Villagers sleep in a house or by a fire",
+      "depends_on": "Build stages",
+      "algorithm": "-",
+      "lesson": "5 to 7"
+    },
+    {
+      "system": "Buildings",
+      "feature": "Village planner",
+      "what": "Decides what gets built next",
+      "depends_on": "Settlements",
+      "algorithm": "Utility scoring",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Buildings",
+      "feature": "Comfort",
+      "what": "Furniture and hearth make a home restore energy faster",
+      "depends_on": "Housing",
+      "algorithm": "-",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Buildings",
+      "feature": "Barn-raising",
+      "what": "Whole village speeds a big build",
+      "depends_on": "Bonds",
+      "algorithm": "-",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Buildings",
+      "feature": "Great works",
+      "what": "Lighthouse, great hall, stone circle over a generation",
+      "depends_on": "Knowledge, surplus",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Buildings",
+      "feature": "Ruins",
+      "what": "Dead settlements leave ruins to scavenge",
+      "depends_on": "Settlements",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Villager",
+      "feature": "Movement",
+      "what": "Walks between tiles with direction sprites",
+      "depends_on": "Tile grid",
+      "algorithm": "Grid movement",
+      "lesson": "3"
+    },
+    {
+      "system": "Villager",
+      "feature": "Pathfinding",
+      "what": "Walks around water and buildings",
+      "depends_on": "Movement",
+      "algorithm": "Breadth-first search, A*",
+      "lesson": "4, 8, 11"
+    },
+    {
+      "system": "Villager",
+      "feature": "Needs",
+      "what": "Health, hunger, thirst, energy, mood",
+      "depends_on": "Time",
+      "algorithm": "Timers",
+      "lesson": "Side quest"
+    },
+    {
+      "system": "Villager",
+      "feature": "Task chooser",
+      "what": "Scores options and picks the best",
+      "depends_on": "Needs",
+      "algorithm": "Utility scoring",
+      "lesson": "5 to 7"
+    },
+    {
+      "system": "Villager",
+      "feature": "Names and nicknames",
+      "what": "Random name, bynames earned from deeds",
+      "depends_on": "-",
+      "algorithm": "Name generator",
+      "lesson": "Side quest"
+    },
+    {
+      "system": "Villager",
+      "feature": "Traits",
+      "what": "Two or three traits tilt task scores",
+      "depends_on": "Task chooser",
+      "algorithm": "Weighted choice",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Villager",
+      "feature": "Memory",
+      "what": "Remembers the last things done to them",
+      "depends_on": "Bonds",
+      "algorithm": "Queue",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Villager",
+      "feature": "Ambitions and fears",
+      "what": "A life goal and a fear shape choices",
+      "depends_on": "Traits",
+      "algorithm": "Utility scoring",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Villager",
+      "feature": "Leisure",
+      "what": "Free time keeps mood up",
+      "depends_on": "Mood",
+      "algorithm": "Utility scoring",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Villager",
+      "feature": "Ageing and death",
+      "what": "Child, adult, elder, gravestone",
+      "depends_on": "Time",
+      "algorithm": "State machine",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Villager",
+      "feature": "Sickness",
+      "what": "Spreads among close neighbours, worse in winter",
+      "depends_on": "Needs",
+      "algorithm": "Spreading model",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Family",
+      "feature": "Bonds",
+      "what": "Liking score per pair of villagers",
+      "depends_on": "Villager",
+      "algorithm": "Graph",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Family",
+      "feature": "Courtship and couples",
+      "what": "Pairs form between villagers who like each other",
+      "depends_on": "Bonds",
+      "algorithm": "Weighted choice",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Family",
+      "feature": "Children",
+      "what": "Couples with house and food have a child",
+      "depends_on": "Couples, housing",
+      "algorithm": "-",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Family",
+      "feature": "Heredity",
+      "what": "Children inherit hair colour and traits",
+      "depends_on": "Children",
+      "algorithm": "Weighted choice",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Family",
+      "feature": "Childhood play",
+      "what": "Play sets first bonds",
+      "depends_on": "Children",
+      "algorithm": "-",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Family",
+      "feature": "Inheritance",
+      "what": "House and coins pass to children",
+      "depends_on": "Death, coins",
+      "algorithm": "-",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Family",
+      "feature": "Mourning",
+      "what": "Friends and family lose mood after a death",
+      "depends_on": "Bonds",
+      "algorithm": "-",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Family",
+      "feature": "Family houses",
+      "what": "Named bloodlines with crest, wealth and rivalries",
+      "depends_on": "Inheritance",
+      "algorithm": "Graph",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Family",
+      "feature": "Family trees",
+      "what": "View ancestors and descendants",
+      "depends_on": "Children",
+      "algorithm": "Tree",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Roles",
+      "feature": "Roles and skill",
+      "what": "Repeating a job makes a villager faster",
+      "depends_on": "Task chooser",
+      "algorithm": "-",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Roles",
+      "feature": "Camp roles",
+      "what": "Farmer, woodcutter, builder",
+      "depends_on": "Roles",
+      "algorithm": "-",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Roles",
+      "feature": "Hamlet roles",
+      "what": "Hunter, fisher, stonecutter, herder, cook",
+      "depends_on": "Settlement stages",
+      "algorithm": "-",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Roles",
+      "feature": "Village roles",
+      "what": "Blacksmith, priest, trader, teacher, guard, healer",
+      "depends_on": "Settlement stages",
+      "algorithm": "-",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Roles",
+      "feature": "Town roles",
+      "what": "Jarl, scholar, inventor, skald, scout, messenger",
+      "depends_on": "Settlement stages",
+      "algorithm": "-",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Roles",
+      "feature": "School and role choice",
+      "what": "Schooled children can pick skilled roles",
+      "depends_on": "Teacher, children",
+      "algorithm": "Utility scoring",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Roles",
+      "feature": "Work crews",
+      "what": "Frequent co-workers become a faster crew",
+      "depends_on": "Bonds",
+      "algorithm": "-",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Roles",
+      "feature": "Guilds and ranks",
+      "what": "Same-role villagers band together, masters judge masterpieces",
+      "depends_on": "Roles",
+      "algorithm": "-",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Roles",
+      "feature": "Harvest gangs",
+      "what": "Everyone drops their role at harvest",
+      "depends_on": "Seasons",
+      "algorithm": "-",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Roles",
+      "feature": "Mentoring",
+      "what": "Skill passes between co-workers",
+      "depends_on": "Roles, bonds",
+      "algorithm": "-",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Economy",
+      "feature": "Personal inventory and coins",
+      "what": "Villagers own goods and money",
+      "depends_on": "Carrying",
+      "algorithm": "-",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Economy",
+      "feature": "Trade at fixed price",
+      "what": "Surplus meets need at the market stall",
+      "depends_on": "Coins",
+      "algorithm": "Matching",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Economy",
+      "feature": "Moving prices",
+      "what": "Scarce goods cost more",
+      "depends_on": "Trade",
+      "algorithm": "Supply and demand",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Economy",
+      "feature": "Haggling",
+      "what": "Skill and bond decide the price",
+      "depends_on": "Trade, bonds",
+      "algorithm": "Scoring",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Economy",
+      "feature": "Shared ventures",
+      "what": "Pool coins for a ship or workshop",
+      "depends_on": "Coins, bonds",
+      "algorithm": "-",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Economy",
+      "feature": "Animals and products",
+      "what": "Sheep, pigs, chickens, cows give wool, eggs, milk",
+      "depends_on": "Herder",
+      "algorithm": "Timers",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Economy",
+      "feature": "Taming",
+      "what": "Feeding a wild animal tames it",
+      "depends_on": "Animals",
+      "algorithm": "Counter",
+      "lesson": "14, 15"
+    },
+    {
+      "system": "Economy",
+      "feature": "Caravans and sea routes",
+      "what": "Regular trade becomes a named route",
+      "depends_on": "Trade between settlements",
+      "algorithm": "Pathfinding",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Settlements",
+      "feature": "Communities",
+      "what": "Close houses form a settlement with shared stockpile and name",
+      "depends_on": "Housing",
+      "algorithm": "Connected components",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Settlements",
+      "feature": "Stages",
+      "what": "Camp, hamlet, village, town, jarldom",
+      "depends_on": "Communities",
+      "algorithm": "Thresholds",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Settlements",
+      "feature": "Founding",
+      "what": "Crowded settlements send founders out",
+      "depends_on": "Stages",
+      "algorithm": "Flood fill",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Settlements",
+      "feature": "Territory and borders",
+      "what": "Each tile belongs to the closest settlement",
+      "depends_on": "Communities",
+      "algorithm": "Multi-source flood fill",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Settlements",
+      "feature": "Region colours",
+      "what": "Cloth colour follows the region and changes on joining",
+      "depends_on": "Territory",
+      "algorithm": "Palette swap",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Settlements",
+      "feature": "Ways of ruling and laws",
+      "what": "Jarl, assembly or elders, and adopted rules",
+      "depends_on": "Stages",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Settlements",
+      "feature": "Customs",
+      "what": "Settlements drift into their own habits",
+      "depends_on": "Time",
+      "algorithm": "Random drift",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Law",
+      "feature": "Crime",
+      "what": "Theft and brawls from need or grudges",
+      "depends_on": "Bonds, needs",
+      "algorithm": "Thresholds",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Law",
+      "feature": "The assembly",
+      "what": "Households judge a wrongdoer",
+      "depends_on": "Crime",
+      "algorithm": "Voting",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Law",
+      "feature": "Outlaws",
+      "what": "Exiles live in the wild, join clans or earn a way back",
+      "depends_on": "Assembly",
+      "algorithm": "-",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Social",
+      "feature": "Gossip",
+      "what": "News spreads from villager to villager",
+      "depends_on": "Bonds",
+      "algorithm": "Spreading model",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Social",
+      "feature": "Friendship and rivalry",
+      "what": "High and low liking change behaviour",
+      "depends_on": "Bonds",
+      "algorithm": "-",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Social",
+      "feature": "Helping and reputation",
+      "what": "Generous acts raise standing",
+      "depends_on": "Traits",
+      "algorithm": "Averages",
+      "lesson": "10, 16"
+    },
+    {
+      "system": "Social",
+      "feature": "Feuds",
+      "what": "Grudges pass to children",
+      "depends_on": "Family houses",
+      "algorithm": "-",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Social",
+      "feature": "Mood spreading",
+      "what": "Mood moves between neighbours",
+      "depends_on": "Mood",
+      "algorithm": "Spreading model",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Social",
+      "feature": "Feasts and festivals",
+      "what": "Harvest feasts lift mood and relations",
+      "depends_on": "Cook, priest",
+      "algorithm": "-",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Social",
+      "feature": "Beliefs, omens and cults",
+      "what": "Events read as omens, new beliefs spread",
+      "depends_on": "Priest",
+      "algorithm": "Spreading model",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Social",
+      "feature": "Crafts, music, games",
+      "what": "Carvings, songs, contests",
+      "depends_on": "Leisure",
+      "algorithm": "-",
+      "lesson": "17, 18"
+    },
+    {
+      "system": "Social",
+      "feature": "Rescue and heroes",
+      "what": "A rescue creates a hero and followers",
+      "depends_on": "Threats",
+      "algorithm": "-",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Social",
+      "feature": "Legends and ancestors",
+      "what": "Titles, rune stones, pride in history",
+      "depends_on": "Chronicle",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Relations",
+      "feature": "Settlement relations",
+      "what": "One liking score per pair of settlements",
+      "depends_on": "Communities",
+      "algorithm": "Graph",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Relations",
+      "feature": "Alliances",
+      "what": "Allies share food and defend each other",
+      "depends_on": "Relations",
+      "algorithm": "Thresholds",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Relations",
+      "feature": "Jealousy",
+      "what": "A much richer neighbour sours relations",
+      "depends_on": "Relations, wealth",
+      "algorithm": "Scoring",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Relations",
+      "feature": "Messengers and news",
+      "what": "News travels as fast as it is carried",
+      "depends_on": "Relations",
+      "algorithm": "Pathfinding",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Relations",
+      "feature": "Spies and rumours",
+      "what": "Learn a rival's strength or spread false gossip",
+      "depends_on": "Gossip",
+      "algorithm": "-",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Relations",
+      "feature": "Hostages and wards",
+      "what": "Children exchanged to keep a peace",
+      "depends_on": "Alliances",
+      "algorithm": "-",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Relations",
+      "feature": "Diplomacy",
+      "what": "Treaties, tribute, marriage pacts",
+      "depends_on": "Alliances",
+      "algorithm": "-",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Relations",
+      "feature": "Migration",
+      "what": "Hunger or war sends groups walking",
+      "depends_on": "Relations",
+      "algorithm": "Pathfinding",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Relations",
+      "feature": "Cultures drift apart",
+      "what": "Isolated peoples diverge in customs and names",
+      "depends_on": "Customs",
+      "algorithm": "Random drift",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Threats",
+      "feature": "Wolves and bears",
+      "what": "Appear in winter or when forest shrinks",
+      "depends_on": "Ecology",
+      "algorithm": "Predator and prey",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Threats",
+      "feature": "Harsh winter",
+      "what": "Tests stockpile and housing",
+      "depends_on": "Seasons",
+      "algorithm": "-",
+      "lesson": "5 to 7"
+    },
+    {
+      "system": "Threats",
+      "feature": "Raids",
+      "what": "Fire when relations fall too low",
+      "depends_on": "Relations",
+      "algorithm": "Thresholds",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Threats",
+      "feature": "Guards and army",
+      "what": "Protect the community",
+      "depends_on": "Roles, weapons",
+      "algorithm": "-",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Threats",
+      "feature": "Barbarian clans",
+      "what": "Hunt and raid, can be fought, paid, traded with or joined",
+      "depends_on": "Caves, relations",
+      "algorithm": "-",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Threats",
+      "feature": "Hunting and raiding parties",
+      "what": "Groups form around a leader",
+      "depends_on": "Bonds",
+      "algorithm": "-",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Knowledge",
+      "feature": "Knowledge points",
+      "what": "Scholars, teachers and inventors produce knowledge",
+      "depends_on": "School",
+      "algorithm": "Counters",
+      "lesson": "23"
+    },
+    {
+      "system": "Knowledge",
+      "feature": "Five tracks",
+      "what": "Farming, craft, building, sea, learning",
+      "depends_on": "Knowledge points",
+      "algorithm": "Dependency graph",
+      "lesson": "23"
+    },
+    {
+      "system": "Knowledge",
+      "feature": "Library",
+      "what": "Stores knowledge beyond living memory",
+      "depends_on": "Knowledge points",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Knowledge",
+      "feature": "Inventor's experiments",
+      "what": "Risky tries that can leap ahead",
+      "depends_on": "Workshop",
+      "algorithm": "Weighted choice",
+      "lesson": "23"
+    },
+    {
+      "system": "Knowledge",
+      "feature": "Spreading and loss",
+      "what": "Advancements pass to allies and can be lost",
+      "depends_on": "Alliances, ruins",
+      "algorithm": "Spreading model",
+      "lesson": "23"
+    },
+    {
+      "system": "Knowledge",
+      "feature": "Ages",
+      "what": "Stone, bronze, iron by highest craft advancement",
+      "depends_on": "Five tracks",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Knowledge",
+      "feature": "Maps",
+      "what": "Scout knowledge as an item to trade or copy",
+      "depends_on": "Fog, library",
+      "algorithm": "-",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Interface",
+      "feature": "Click panel",
+      "what": "Name, task, bars, traits, partner, coins",
+      "depends_on": "Needs",
+      "algorithm": "Hit testing",
+      "lesson": "Side quest"
+    },
+    {
+      "system": "Interface",
+      "feature": "Speed controls and top bar",
+      "what": "Pause, play, fast, resource totals",
+      "depends_on": "Clock",
+      "algorithm": "-",
+      "lesson": "5 to 7"
+    },
+    {
+      "system": "Interface",
+      "feature": "Follow mode",
+      "what": "Camera stays on one villager",
+      "depends_on": "Camera",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Interface",
+      "feature": "Bookmarks",
+      "what": "Notable moments flagged to jump back to",
+      "depends_on": "Event log",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Interface",
+      "feature": "Graphs and history view",
+      "what": "Population, food, knowledge, wealth over time",
+      "depends_on": "Event log",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Interface",
+      "feature": "God mode",
+      "what": "Commands queue for the next tick",
+      "depends_on": "Commands",
+      "algorithm": "Queue",
+      "lesson": "24"
+    },
+    {
+      "system": "Language",
+      "feature": "Invented words",
+      "what": "Villagers coin a word for a thing when they first need to tell someone",
+      "depends_on": "Gossip",
+      "algorithm": "Name generator",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Language",
+      "feature": "Shared vocabulary",
+      "what": "Speaker and listener keep the word that worked, so a settlement converges on one",
+      "depends_on": "Invented words",
+      "algorithm": "Naming game",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Language",
+      "feature": "Dialects and loanwords",
+      "what": "Isolated settlements settle on different words, and trade mixes them",
+      "depends_on": "Shared vocabulary",
+      "algorithm": "Naming game",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Language",
+      "feature": "Understanding",
+      "what": "How many words two villagers share decides how well gossip, trade and haggling go",
+      "depends_on": "Dialects",
+      "algorithm": "Set overlap",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Language",
+      "feature": "Interpreters",
+      "what": "Traders and children of mixed marriages speak two dialects",
+      "depends_on": "Understanding",
+      "algorithm": "-",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Language",
+      "feature": "Signals",
+      "what": "Horn calls and beacon fires carry simple warnings over distance",
+      "depends_on": "Messengers",
+      "algorithm": "Flood fill",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Language",
+      "feature": "Writing",
+      "what": "The learning track turns words into glyphs on rune stones and in the library",
+      "depends_on": "Knowledge tracks",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Language",
+      "feature": "Names from the language",
+      "what": "People and places are named from the settlement's own syllables",
+      "depends_on": "Shared vocabulary",
+      "algorithm": "Name generator",
+      "lesson": "21, 22"
+    },
+    {
+      "system": "Language",
+      "feature": "Dictionary view",
+      "what": "See a settlement's words and how they changed",
+      "depends_on": "Shared vocabulary",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Nature",
+      "feature": "Wind",
+      "what": "Daily direction and strength drive sails, windmills, fire spread and scent",
+      "depends_on": "Weather",
+      "algorithm": "Noise field",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Moon phases",
+      "what": "Bright nights are safer, dark ones favour wolves and raiders",
+      "depends_on": "Day and night",
+      "algorithm": "Cycle counter",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Stars and northern lights",
+      "what": "Clear nights help navigation, an aurora is a rare shared event",
+      "depends_on": "Day and night",
+      "algorithm": "Seeded randomness",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Day length",
+      "what": "Long summer days, short winter days, more extreme near the poles",
+      "depends_on": "Seasons, wrapping map",
+      "algorithm": "Sine curve",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Rivers",
+      "what": "Water flows from mountains to the sea, giving fresh water, fish and boat routes",
+      "depends_on": "World generation",
+      "algorithm": "Downhill flow",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Floods and thaw",
+      "what": "Spring melt floods fields near the bank and leaves richer soil",
+      "depends_on": "Rivers, seasons",
+      "algorithm": "Flood fill",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Ice",
+      "what": "Lakes and rivers freeze, closing boats and opening a road across",
+      "depends_on": "Temperature",
+      "algorithm": "State machine",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Tides",
+      "what": "Low tide uncovers shellfish, high tide lets ships leave",
+      "depends_on": "Coast",
+      "algorithm": "Cycle counter",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Soil fertility",
+      "what": "Fields wear out under one crop and recover when fallow",
+      "depends_on": "Crops",
+      "algorithm": "Counters",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Temperature",
+      "what": "Warmth per tile from season, biome and height limits crops and needs fire or furs",
+      "depends_on": "Seasons, biomes",
+      "algorithm": "Formula",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Snow depth and mud",
+      "what": "Deep snow and spring mud slow walking and isolate villages",
+      "depends_on": "Temperature",
+      "algorithm": "Movement cost",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Lightning",
+      "what": "A strike can start a fire and is read as an omen",
+      "depends_on": "Weather",
+      "algorithm": "Seeded randomness",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Animal migrations",
+      "what": "Herds, birds and fish runs arrive and leave with the seasons",
+      "depends_on": "Seasons",
+      "algorithm": "Pathfinding",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Pests and blight",
+      "what": "Locusts or disease wipe out a field and spread to the next",
+      "depends_on": "Crops",
+      "algorithm": "Spreading model",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Bees and wild plants",
+      "what": "Bees give honey and lift nearby harvests, wild plants have seasons",
+      "depends_on": "Seasons",
+      "algorithm": "Flood fill",
+      "lesson": "19, 20"
+    },
+    {
+      "system": "Nature",
+      "feature": "Rare shocks",
+      "what": "An earthquake or volcano reshapes part of the map",
+      "depends_on": "World events",
+      "algorithm": "Seeded randomness",
+      "lesson": "24"
+    },
+    {
+      "system": "Engine",
+      "feature": "Event log",
+      "what": "Everything that happens is an event",
+      "depends_on": "-",
+      "algorithm": "Event log",
+      "lesson": "6, 13"
+    },
+    {
+      "system": "Engine",
+      "feature": "Seeded randomness",
+      "what": "One seed makes a run repeatable",
+      "depends_on": "-",
+      "algorithm": "Seeded generator",
+      "lesson": "6, 13"
+    },
+    {
+      "system": "Engine",
+      "feature": "Tuning file",
+      "what": "All numbers in one place",
+      "depends_on": "-",
+      "algorithm": "-",
+      "lesson": "6, 13"
+    },
+    {
+      "system": "Engine",
+      "feature": "Save, replay, rewind",
+      "what": "Rebuild any moment from the log",
+      "depends_on": "Event log",
+      "algorithm": "Event sourcing",
+      "lesson": "6, 13"
+    },
+    {
+      "system": "Engine",
+      "feature": "Chronicle",
+      "what": "Readable lines from events",
+      "depends_on": "Event log",
+      "algorithm": "Template grammar",
+      "lesson": "23"
+    },
+    {
+      "system": "Engine",
+      "feature": "Incursions and arena",
+      "what": "New domains appear, champions fight in leagues",
+      "depends_on": "Web stage",
+      "algorithm": "-",
+      "lesson": "24"
+    }
+  ],
+  "diagrams": {
+    "architecture_mermaid": "flowchart TB\n  subgraph VIEWS[\"Views: everything that draws\"]\n    PG[\"Pygame view<br/>world, sprites, HUD, input\"]\n    SRV[\"Web server<br/>FastAPI and WebSocket\"]\n    GLOBE[\"Browser globe<br/>three.js hexagon sphere\"]\n  end\n  subgraph ENGINE[\"Engine: pure Python, never draws\"]\n    TICK[\"Tick loop\"]\n    SYS[\"Systems, run in a fixed order\"]\n    WORLD[\"World<br/>tiles and neighbours\"]\n    ENT[\"Entities<br/>villagers, animals, buildings, settlements\"]\n    LOG[\"Event log\"]\n  end\n  CFG[\"Config<br/>tuning, names, roles, regions, seed\"]\n  SAVE[\"Save, replay, chronicle\"]\n  PG -- commands --> TICK\n  SRV -- commands --> TICK\n  TICK --> SYS\n  CFG --> SYS\n  SYS --> WORLD\n  SYS --> ENT\n  SYS --> LOG\n  LOG -- state and events --> PG\n  LOG -- state and events --> SRV\n  SRV --> GLOBE\n  LOG --> SAVE"
+  },
+  "lessons": [
+    {
+      "lesson": "1",
+      "you_build": "Wheat that grows",
+      "you_learn": "Classes, state, testing",
+      "systems": "Resources"
+    },
+    {
+      "lesson": "2",
+      "you_build": "A world drawn as text",
+      "you_learn": "Dictionaries, nested loops",
+      "systems": "World"
+    },
+    {
+      "lesson": "2.5",
+      "you_build": "A Pygame window",
+      "you_learn": "Pixels, reusing a pattern",
+      "systems": "Interface"
+    },
+    {
+      "lesson": "3",
+      "you_build": "A farmer who walks",
+      "you_learn": "Coordinates, if and elif",
+      "systems": "Villager"
+    },
+    {
+      "lesson": "3.5",
+      "you_build": "The farmer in the window",
+      "you_learn": "Connecting objects",
+      "systems": "Villager, Interface"
+    },
+    {
+      "lesson": "4",
+      "you_build": "Harvesting, and tasks with progress",
+      "you_learn": "Modelling work over time",
+      "systems": "Resources"
+    },
+    {
+      "lesson": "5",
+      "you_build": "Hunger, tiredness and choices",
+      "you_learn": "Decision logic",
+      "systems": "Villager"
+    },
+    {
+      "lesson": "6",
+      "you_build": "100 days of survival",
+      "you_learn": "Time, balance, randomness",
+      "systems": "Time, Engine"
+    },
+    {
+      "lesson": "7",
+      "you_build": "Seasons and winter",
+      "you_learn": "Balancing, plotting results",
+      "systems": "Time, Threats"
+    },
+    {
+      "lesson": "8",
+      "you_build": "Wood and houses",
+      "you_learn": "Multi-step projects",
+      "systems": "Resources, Buildings"
+    },
+    {
+      "lesson": "9",
+      "you_build": "A second villager",
+      "you_learn": "Sharing work, conflicts",
+      "systems": "Villager"
+    },
+    {
+      "lesson": "10",
+      "you_build": "Families and generations",
+      "you_learn": "Relationships, saving data",
+      "systems": "Family"
+    },
+    {
+      "lesson": "11",
+      "you_build": "Animals",
+      "you_learn": "Composition, pathfinding",
+      "systems": "Economy, Threats"
+    },
+    {
+      "lesson": "12",
+      "you_build": "Neighbouring villages",
+      "you_learn": "Graphs, trade, emergence",
+      "systems": "Settlements, Relations"
+    },
+    {
+      "lesson": "13",
+      "you_build": "A tidy engine",
+      "you_learn": "Packages, fixed system order, config files, replay",
+      "systems": "Engine"
+    },
+    {
+      "lesson": "14",
+      "you_build": "Roles and skill",
+      "you_learn": "Data-driven rules, enums",
+      "systems": "Roles"
+    },
+    {
+      "lesson": "15",
+      "you_build": "Coins and trade",
+      "you_learn": "Invariants, supply and demand",
+      "systems": "Economy"
+    },
+    {
+      "lesson": "16",
+      "you_build": "Bonds, traits and gossip",
+      "you_learn": "Graphs of people, spreading models",
+      "systems": "Family, Social"
+    },
+    {
+      "lesson": "17",
+      "you_build": "Settlements that grow",
+      "you_learn": "Connected components, thresholds",
+      "systems": "Settlements, Roles, Resources"
+    },
+    {
+      "lesson": "18",
+      "you_build": "Law, health and belief",
+      "you_learn": "State machines for people, voting",
+      "systems": "Law, Social, Villager"
+    },
+    {
+      "lesson": "19",
+      "you_build": "A generated world",
+      "you_learn": "Noise, Voronoi regions, downhill flow",
+      "systems": "World, Nature"
+    },
+    {
+      "lesson": "20",
+      "you_build": "Territory, scouts and caves",
+      "you_learn": "Multi-source flood fill, visibility",
+      "systems": "World, Settlements, Knowledge"
+    },
+    {
+      "lesson": "21",
+      "you_build": "Many peoples",
+      "you_learn": "Relation scoring, predator and prey",
+      "systems": "Relations, Threats, Family"
+    },
+    {
+      "lesson": "22",
+      "you_build": "A language of their own",
+      "you_learn": "The naming game, set overlap",
+      "systems": "Language"
+    },
+    {
+      "lesson": "23",
+      "you_build": "Knowledge and history",
+      "you_learn": "Dependency graphs, template grammar",
+      "systems": "Knowledge, Time, Interface"
+    },
+    {
+      "lesson": "24",
+      "you_build": "The globe",
+      "you_learn": "Client and server, 3D geometry",
+      "systems": "World, Interface, Engine"
+    }
+  ],
+  "current_layout": [
+    "village/",
+    "  crops.py        how one plant grows",
+    "  world.py        what exists and where, and what happens each tick",
+    "  farmer.py       who the farmer is and how he moves (Lesson 3)",
+    "  render.py       draws the world as text",
+    "  window.py       draws the world in Pygame",
+    "  main.py         runs the text version",
+    "  test_*.py       prove that each part works"
+  ]
+}

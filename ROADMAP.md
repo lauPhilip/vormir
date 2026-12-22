@@ -28,6 +28,18 @@ To continue in a new chat, paste this whole file together with the code you are 
 | 10 | Families and generations | Relationships, saving data | |
 | 11 | Animals | Composition, pathfinding | |
 | 12 | Neighbouring villages | Graphs, trade, emergence | |
+| 13 | A tidy engine | Packages, fixed system order, config files, replay | |
+| 14 | Roles and skill | Data-driven rules, enums | |
+| 15 | Coins and trade | Invariants, supply and demand | |
+| 16 | Bonds, traits and gossip | Graphs of people, spreading models | |
+| 17 | Settlements that grow | Connected components, thresholds | |
+| 18 | Law, health and belief | State machines for people, voting | |
+| 19 | A generated world | Noise, Voronoi regions, downhill flow | |
+| 20 | Territory, scouts and caves | Multi-source flood fill, visibility | |
+| 21 | Many peoples | Relation scoring, predator and prey | |
+| 22 | A language of their own | The naming game, set overlap | |
+| 23 | Knowledge and history | Dependency graphs, template grammar | |
+| 24 | The globe | Client and server, 3D geometry | |
 
 ## The files
 
@@ -42,6 +54,14 @@ To continue in a new chat, paste this whole file together with the code you are 
 | `village/test_*.py` | Prove that each part works |
 
 **The most important rule:** the simulation never knows how it is drawn. `world.py`, `crops.py` and `farmer.py` must never import Pygame. That is why you could add a window without changing the world.
+
+## The bigger picture
+
+This roadmap is the path, and three other things in the repo hold the rest. `docs/DESIGN.md` is the full design: the architecture, the libraries, the target folder layout and a feature map of every idea with what it depends on, the algorithm behind it and the lesson that delivers it. `docs/features.json` is the same feature map as data. `assets/sprites/` holds the pixel art, with its own README listing every file.
+
+You do not need any of it for Part 1. Reach for the design when a lesson from Part 4 onward points at it, and paste `docs/DESIGN.md` into a new chat alongside this file when you get there.
+
+Two facts connect the art to the code you already have. The sprites are drawn on a 16 pixel grid and `TILE` is 64, so scaling them by 4 fits a tile exactly. And the needs in Lesson 5 run from 0 (fine) to 100 (collapse), while a bar on screen should be full when things are fine, so a bar shows 100 minus the need.
 
 ## Things worth remembering
 
@@ -284,13 +304,126 @@ Let the world record every important event, such as a birth, a new house or a ha
 
 ---
 
+# Part 4: A society
+
+From here on the lessons are larger and less spelled out. Each one names what to build and what the tests should prove, and `docs/DESIGN.md` holds the detail: every feature, what it depends on and the algorithm behind it.
+
+## Lesson 13: A tidy engine
+
+By now the simulation has grown inside one folder. Sort it into two packages, one that simulates and one that draws, and make the world run its parts in a fixed, named order each tick. Move every number you have tuned by hand, such as how fast hunger rises, into one config file. Then use the event list from Lesson 12 and the seed from Lesson 6 to replay a saved village from its first day.
+
+**Prove it with tests.** Nothing in the engine package imports Pygame, and a test checks that for you. Changing a number in the config file changes the result without touching code. A replay from the same seed and the same commands ends in the identical village.
+
+**Think about it.** Why does the order of the systems matter for a repeatable run?
+
+## Lesson 14: Roles and skill
+
+Villagers stop being interchangeable. Start with three roles, farmer, woodcutter and builder, described as data rather than as three classes. A villager who repeats a job gets faster at it, and two who often work side by side become a crew that works better together.
+
+**Prove it with tests.** A new role can be added by editing the role file only. Skill rises with practice and never past its limit. A villager without the right tool cannot take a job that needs it.
+
+**Think about it.** What should a village do when everyone wants to be a woodcutter?
+
+## Lesson 15: Coins and trade
+
+Until now food and wood belonged to the village. Give each villager their own inventory and coins. When one has more than they need and another has too little, a sale moves goods one way and coins the other at a fixed price. Once that works, let the price creep up when a thing is scarce and down when it is plentiful.
+
+**Prove it with tests.** A sale never creates or destroys goods or coins. Nobody can spend coins they do not have. With plenty of wheat and little wood, wood ends up costing more.
+
+**Think about it.** Where do the first coins come from, and what happens to prices if you hand out too many?
+
+## Lesson 16: Bonds, traits and gossip
+
+Every pair of villagers gets a number for how much they like each other, which rises when they work or eat together and falls after a quarrel. Each villager is born with a few traits that tilt their choices, and remembers the last few things done to them. News then travels from one villager to the next when they meet, instead of everyone knowing everything at once.
+
+**Prove it with tests.** Liking between two villagers is the same whichever one you ask. A piece of news cannot reach a villager who has met nobody. Couples from Lesson 10 now form between villagers who like each other.
+
+**Think about it.** A villager acts on news that is no longer true. Is that a bug or a feature?
+
+---
+
+# Part 5: A civilisation
+
+## Lesson 17: Settlements that grow
+
+Houses that stand close together become a settlement with a name and a shared storehouse. A settlement moves through stages, camp, hamlet, village and town, as it gains buildings, and each stage unlocks new roles such as cook, herder, teacher and blacksmith. Food now goes through steps, wheat to flour to bread, and raw food spoils unless it is cooked or stored.
+
+**Prove it with tests.** Two houses side by side are one settlement, and two far apart are two. A stage is never skipped. Bread cannot be made without flour, and spoiled food feeds nobody.
+
+**Think about it.** A school costs food now and pays off when the children grow up. How would you show that delay in a plot?
+
+## Lesson 18: Law, health and belief
+
+Give the settlement an inner life. Sickness spreads between villagers who live close together, and a healer slows it. A hungry or resentful villager may steal, the households gather to judge them, and the judgement can be a fine, a duty or exile. Mood becomes a fifth need, lifted by feasts, music and free time.
+
+**Prove it with tests.** Sickness cannot jump to a villager with no sick neighbour. An exiled villager no longer belongs to any settlement. Mood never leaves its range.
+
+**Think about it.** What stops an outlaw from simply walking back in?
+
+## Lesson 19: A generated world
+
+Stop placing tiles by hand. Generate the map from a seed, with height, warmth and wetness deciding the biome of each tile. Let rivers run downhill to the sea, let the map wrap so that walking east brings you back from the west, and give the top and bottom rows ice. Add weather, wind, temperature and soil that wears out when the same crop is grown year after year.
+
+**Prove it with tests.** The same seed gives the same map. Every river tile has a lower or equal neighbour until it reaches the sea. Walking off the east edge arrives on the west.
+
+**Think about it.** Your code has added and subtracted one from x and y since Lesson 3. How many places need to change for the map to wrap, and how could that be one place?
+
+## Lesson 20: Territory, scouts and caves
+
+Each tile now belongs to the nearest settlement, which draws borders. Tiles nobody has visited stay hidden until a scout explores them, and what a scout learns becomes a map that can be traded. Mountains get cave entrances that lead to a dark biome with ore and mushrooms.
+
+**Prove it with tests.** Every reachable tile belongs to exactly one settlement. A hidden tile gives away nothing about what is on it. A villager without a torch cannot see inside a cave.
+
+**Think about it.** Territory, nearest wheat, sickness and fog are the same algorithm in different clothes. What do they share?
+
+## Lesson 21: Many peoples
+
+Settlements keep a number for how much they like each other. It rises with trade and marriages and falls with jealousy and competition for the same forest. High liking makes allies who share food in winter, and low liking ends in raids, which guards and allies answer. Clans from the caves hunt and raid but do not farm, and can be fought, paid, traded with or won over. Villagers wear their region's colour and change it when they join another.
+
+**Prove it with tests.** A raid cannot start between allies. A clan that has joined a settlement is no longer a threat to it. A villager who changes region changes colour and nothing else.
+
+**Think about it.** Jealousy is only one number falling. Why does it still feel like a story when you watch it?
+
+## Lesson 22: A language of their own
+
+Villagers start without shared words. When one needs to tell another about a thing, they invent a word for it. If the listener knows the word, both keep it and drop their other words for that thing, and if not, the listener learns it. Repeat this and a settlement ends up with one word per thing, while settlements that rarely meet end up with different ones.
+
+**Prove it with tests.** After enough conversations a settlement agrees on one word for each thing. Two isolated settlements almost never agree with each other. The more words two villagers share, the more of a message gets through.
+
+**Think about it.** Nobody chose the winning word. Where did the decision come from?
+
+## Lesson 23: Knowledge and history
+
+Scholars, teachers and inventors produce knowledge, which a settlement spends on advancements along five tracks, where each advancement needs the ones before it. A library keeps knowledge when its people die, and ruins let later settlements recover what was lost. Turn the event list into a readable chronicle with named eras, and add a view where you can follow one villager, open a family tree and jump to bookmarked moments.
+
+**Prove it with tests.** An advancement cannot be gained before the ones it depends on. A settlement without a library loses knowledge when its last elder dies. Every line in the chronicle comes from an event.
+
+**Think about it.** If the chronicle exaggerates a little with each retelling, at what point has it stopped being history?
+
+---
+
+# Part 6: The globe
+
+## Lesson 24: The globe
+
+Put a server around the engine that sends the state of the world to a browser and accepts commands back. Then replace the flat map with a sphere of hexagon tiles drawn in 3D. If the sim has only ever asked the world for a tile's neighbours, the systems do not change at all.
+
+**Prove it with tests.** The engine runs the same with and without a browser connected. Every tile on the sphere has five or six neighbours, and exactly twelve have five. A command sent from the browser takes effect on the next tick and not before.
+
+**Think about it.** Which decision in which early lesson made this last step possible?
+
+---
+
 # Side quests
 
 | Quest | Good time | What it adds |
 |---|---|---|
-| Pixel-art sprites instead of squares | After Lesson 3.5 | Loading images, sprite sheets |
+| Pixel-art sprites instead of squares | After Lesson 3.5 | Loading images from `assets/sprites/`, scaling by 4 |
 | Pause and speed keys | After Lesson 5 | Handling input |
-| Click a villager to see their needs | After Lesson 5 | From pixels back to tiles |
+| Click a villager to see a panel with name and need bars | After Lesson 5 | From pixels back to tiles |
+| Random names for villagers | After Lesson 9 | Combining lists, seeded choice |
+| Sleeping in a house or by a fire | After Lesson 8 | A place as a resource |
+| Recolouring a sprite in code | After Lesson 21 | Working on pixels |
 | A day and night cycle | After Lesson 6 | Blending colours |
 | Claude Code as a reviewer | After Lesson 6 | Reading and judging others' code |
 
