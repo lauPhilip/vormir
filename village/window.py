@@ -22,7 +22,8 @@ def draw_wheat(screen, left, top, stage):
     color = COLORS[stage]
     middle = left + TILE // 2
     bottom = top + TILE - 8
-    pygame.draw.line(screen, color, (middle, bottom), (middle, bottom - height), 6)
+    for offset in (-8, 0, 8):
+        pygame.draw.line(screen, color, (middle + offset, bottom), (middle + offset, bottom - height), 6)
 
 def draw(screen, world):
     for y in range(world.height):
