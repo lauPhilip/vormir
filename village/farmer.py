@@ -10,3 +10,5 @@ class Farmer:
             self.x += 1
         elif target_y < self.y:
             self.y -= 1
+        elif target_y > self.y:
+            self.y += 1

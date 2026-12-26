@@ -9,3 +9,9 @@ def test_farmer_steps_up():
     farmer = Farmer(x=3, y=3)
     farmer.step_towards(3,1)
     assert (farmer.x,farmer.y) == (3,2)
+    
+def test_farmer_arrives_and_stays():
+    farmer = Farmer(x=0, y=0)
+    for _ in range(10):
+        farmer.step_towards(2,1)
+    assert(farmer.x, farmer.y) == (2,1)
