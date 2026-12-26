@@ -17,8 +17,8 @@ To continue in a new chat, paste this whole file together with the code you are 
 | 1 | Wheat that grows | Classes, state, testing | Done |
 | 2 | A world drawn as text | Dictionaries, nested loops | Done |
 | 2.5 | A Pygame window | Pixels, reusing a pattern | Done |
-| 3 | A farmer who walks | Coordinates, `if`/`elif` | **Now** |
-| 3.5 | The farmer in the window | Connecting objects | |
+| 3 | A farmer who walks | Coordinates, `if`/`elif` | Done |
+| 3.5 | The farmer in the window | Connecting objects |**Now** |
 | 4 | Harvesting, and tasks with progress | Modelling work over time | |
 | 5 | Hunger, tiredness and choices | Decision logic | |
 | 6 | 100 days of survival | Time, balance, randomness | |
