@@ -1,0 +1,10 @@
+from dataclasses import dataclass
+
+@dataclass 
+class Farmer:
+    x: int 
+    y: int
+    
+    def step_towards(self, target_x, target_y):
+        if target_x > self.x:
+            self.x += 1
