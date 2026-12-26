@@ -16,3 +16,7 @@ def test_tick_grows_every_crop():
     world.tick()
     assert world.crops[(0, 0)].stage == "growing"
     assert world.crops[(2, 1)].stage == "growing"
+    
+def test_new_world_has_a_farmer_in_the_right_corner():
+    world = World(width=4, height=3)
+    assert (world.farmer.x, world.farmer.y) == (0,0)
