@@ -19,3 +19,4 @@ class World:
     def tick(self):
         for crop in self.crops.values():
             crop.tick()
+        self.farmer.step_towards(5,3)

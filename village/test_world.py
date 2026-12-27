@@ -20,3 +20,8 @@ def test_tick_grows_every_crop():
 def test_new_world_has_a_farmer_in_the_right_corner():
     world = World(width=4, height=3)
     assert (world.farmer.x, world.farmer.y) == (0,0)
+    
+def test_tick_moves_the_farmer_one_step_towards_his_target():
+    world = World(width=10, height=10)
+    world.tick()
+    assert (world.farmer.x, world.farmer.y) == (1,0)
