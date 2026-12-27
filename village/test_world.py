@@ -21,10 +21,17 @@ def test_new_world_has_a_farmer_in_the_right_corner():
     world = World(width=4, height=3)
     assert (world.farmer.x, world.farmer.y) == (0,0)
     
-def test_tick_moves_the_farmer_one_step_towards_his_target():
+def test_farmer_walks_towards_ripe_wheat():
+    world = World(width=10, height=10)
+    world.plant(4,0)
+    for _ in range(4):
+        world.tick()
+    assert (world.farmer.x, world.farmer.y) == (2,0)
+    
+def test_farmer_stays_put_when_nothing_is_ripe():
     world = World(width=10, height=10)
     world.tick()
-    assert (world.farmer.x, world.farmer.y) == (1,0)
+    assert (world.farmer.x, world.farmer.y) == (0,0)
     
 def test_distance_is_steps_across_plus_steps_down():
     assert distance((0,0),(5,3)) == 8

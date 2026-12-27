@@ -23,7 +23,9 @@ class World:
     def tick(self):
         for crop in self.crops.values():
             crop.tick()
-        self.farmer.step_towards(5,3)
+        target = self.nearest_ripe_wheat(self.farmer.x, self.farmer.y)
+        if target is not None:
+            self.farmer.step_towards(target[0],target[1])
         
     def nearest_ripe_wheat(self, x, y):
         ripe = []
