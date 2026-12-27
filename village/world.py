@@ -24,3 +24,17 @@ class World:
         for crop in self.crops.values():
             crop.tick()
         self.farmer.step_towards(5,3)
+        
+    def nearest_ripe_wheat(self, x, y):
+        ripe = []
+        for position, crop in self.crops.items():
+            if crop.stage == "ripe":
+                ripe.append(position)
+            
+        if len(ripe) == 0:
+            return None
+        
+        def steps_away(position):
+            return distance(position, (x, y))
+        
+        return min(ripe, key=steps_away)

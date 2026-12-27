@@ -30,3 +30,16 @@ def test_distance_is_steps_across_plus_steps_down():
     assert distance((0,0),(5,3)) == 8
     assert distance((3,3),(3,1)) == 2
     assert distance((4,2),(1,2)) == 3
+    
+def test_nearest_ripe_wheat_is_the_closer_of_two():
+    world = World(width=10, height=10)
+    world.plant(1,1)
+    world.plant(8,8)
+    for _ in range(3):
+        world.tick()
+    assert world.nearest_ripe_wheat(0,0) == (1,1)
+    
+def test_nearest_ripe_wheat_is_none_when_nothing_is_ripe():
+    world = World(width=10, height=10)
+    world.plant(1,1)
+    assert world.nearest_ripe_wheat(0,0) is None
