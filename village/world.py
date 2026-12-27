@@ -2,9 +2,13 @@ from dataclasses import dataclass, field
 from crops import Wheat
 from farmer import Farmer
 
+def distance(a,b):
+    across = abs(a[0]-b[0]) 
+    down = abs(a[1]-b[1])
+    return across + down
+
 def starting_farmer():
     return Farmer(0,0)
-
 
 @dataclass
 class World:
