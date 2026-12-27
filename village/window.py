@@ -18,6 +18,10 @@ HEIGHTS = {
     "growing": 24,
     "ripe": 40}
 
+def load_sprite(path):
+    image = pygame.image.load(path)
+    return pygame.transform.scale(image, (TILE,TILE))
+
 def draw_farmer(screen, farmer):
     centre_x = farmer.x * TILE + ( TILE // 2)
     centre_y = farmer.y * TILE + ( TILE // 2)
@@ -31,7 +35,7 @@ def draw_wheat(screen, left, top, stage):
     for offset in (-8, 0, 8):
         pygame.draw.line(screen, color, (middle + offset, bottom), (middle + offset, bottom - height), 6)
 
-def draw(screen, world):
+def draw(screen, world, grass):
     for y in range(world.height):
         for x in range(world.width):
             if (x, y) in world.crops:
@@ -46,6 +50,8 @@ def draw(screen, world):
             pygame.draw.rect(screen, color, (left, top, TILE, TILE))
             if (x, y) in world.crops:
                 draw_wheat(screen, left, top, stage=crop.stage)
+            else:
+                screen.blit(grass, (x*TILE,y*TILE))
     draw_farmer(screen, farmer=world.farmer)
 
 def main():
@@ -56,6 +62,7 @@ def main():
     pygame.init()
     screen = pygame.display.set_mode((world.width * TILE, world.height * TILE))
     pygame.display.set_caption("Vormir")
+    grass = load_sprite("assets/sprites/tiles/grass_a.png")
     clock = pygame.time.Clock()
     waited = 0
 
@@ -71,7 +78,7 @@ def main():
             waited = 0
 
         screen.fill((40, 54, 24))
-        draw(screen, world)
+        draw(screen, world, grass)
         pygame.display.flip()
 
     pygame.quit()
