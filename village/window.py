@@ -5,6 +5,7 @@ TILE = 64
 GRASS = (106, 153, 78)
 GRASS_DARK = (96, 143, 70)
 SOIL = (121, 85, 61)
+FARMER = (255, 0, 255)
 
 COLORS = {
     "planted": (140, 190, 80),
@@ -16,6 +17,11 @@ HEIGHTS = {
     "planted": 8,
     "growing": 24,
     "ripe": 40}
+
+def draw_farmer(screen, farmer):
+    centre_x = farmer.x * TILE + ( TILE // 2)
+    centre_y = farmer.y * TILE + ( TILE // 2)
+    pygame.draw.circle(screen, FARMER, (centre_x, centre_y,), 18)
 
 def draw_wheat(screen, left, top, stage):
     height = HEIGHTS[stage]
@@ -40,6 +46,7 @@ def draw(screen, world):
             pygame.draw.rect(screen, color, (left, top, TILE, TILE))
             if (x, y) in world.crops:
                 draw_wheat(screen, left, top, stage=crop.stage)
+    draw_farmer(screen, farmer=world.farmer)
 
 def main():
     world = World(width=10, height=10)
