@@ -2,20 +2,6 @@ import pygame
 from world import World
 
 TILE = 64
-GRASS = (106, 153, 78)
-GRASS_DARK = (96, 143, 70)
-SOIL = (121, 85, 61)
-
-COLORS = {
-    "planted": (140, 190, 80),
-    "growing": (167, 201, 87),    # light green
-    "ripe": (233, 196, 106),      # gold
-}
-
-HEIGHTS = {
-    "planted": 8,
-    "growing": 24,
-    "ripe": 40}
 
 SPRITES = "assets/sprites/"
 FARMER_PATH = SPRITES + "villagers_by_region/forest/villager_forest_farmer_m_"
@@ -47,28 +33,13 @@ def draw_farmer(screen, farmer):
     centre_y = farmer.y * TILE + ( TILE // 2)
     pygame.draw.circle(screen, (255,0,255), (centre_x, centre_y,), 18)
 
-def draw_wheat(screen, left, top, stage):
-    height = HEIGHTS[stage]
-    color = COLORS[stage]
-    middle = left + TILE // 2
-    bottom = top + TILE - 8
-    for offset in (-8, 0, 8):
-        pygame.draw.line(screen, color, (middle + offset, bottom), (middle + offset, bottom - height), 6)
-
 def draw(screen, world, sprite):
     for y in range(world.height):
         for x in range(world.width):
-            if (x, y) in world.crops:
-                crop = world.crops[x,y]
-                color = SOIL
-            elif (x + y) % 2 == 0:
-                color = GRASS
-            else:
-                color = GRASS_DARK
             left = x * TILE
             top = y * TILE
-            pygame.draw.rect(screen, color, (left, top, TILE, TILE))
             if (x, y) in world.crops:
+                crop = world.crops[x,y]
                 screen.blit(sprite["soil"], (left,top))
                 screen.blit(sprite["wheat"][crop.stage],(left,top))
             else:
