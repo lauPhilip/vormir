@@ -31,10 +31,11 @@ def load_sprite(path):
     height = image.get_height() * SCALE
     return pygame.transform.scale(image, (width,height))
 
-def draw_farmer(screen, farmer):
-    centre_x = farmer.x * TILE + ( TILE // 2)
-    centre_y = farmer.y * TILE + ( TILE // 2)
-    pygame.draw.circle(screen, (255,0,255), (centre_x, centre_y,), 18)
+def draw_farmer(screen, farmer, sprite):
+    picture = sprite["farmer"]["down"]
+    left = farmer.x * TILE
+    top = farmer.y * TILE
+    screen.blit(picture, (left,top))
 
 def draw(screen, world, sprite):
     for y in range(world.height):
@@ -47,7 +48,7 @@ def draw(screen, world, sprite):
                 screen.blit(sprite["wheat"][crop.stage],(left,top))
             else:
                 screen.blit(sprite["grass"], (x*TILE,y*TILE))
-    draw_farmer(screen, farmer=world.farmer)
+    draw_farmer(screen, world.farmer, sprite)
 
 def main():
     world = World(width=10, height=10)
