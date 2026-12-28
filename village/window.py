@@ -2,6 +2,7 @@ import pygame
 from world import World
 
 TILE = 64
+SCALE = 4
 
 SPRITES = "assets/sprites/"
 FARMER_PATH = SPRITES + "villagers_by_region/forest/villager_forest_farmer_m_"
@@ -26,7 +27,9 @@ def load_sprites():
 
 def load_sprite(path):
     image = pygame.image.load(path)
-    return pygame.transform.scale(image, (TILE,TILE))
+    width = image.get_width() * SCALE
+    height = image.get_height() * SCALE
+    return pygame.transform.scale(image, (width,height))
 
 def draw_farmer(screen, farmer):
     centre_x = farmer.x * TILE + ( TILE // 2)
