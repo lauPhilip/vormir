@@ -70,7 +70,7 @@ def draw(screen, world, sprite):
             pygame.draw.rect(screen, color, (left, top, TILE, TILE))
             if (x, y) in world.crops:
                 screen.blit(sprite["soil"], (left,top))
-                draw_wheat(screen, left, top, stage=crop.stage)
+                screen.blit(sprite["wheat"][crop.stage],(left,top))
             else:
                 screen.blit(sprite["grass"], (x*TILE,y*TILE))
     draw_farmer(screen, farmer=world.farmer)
