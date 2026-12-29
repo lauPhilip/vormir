@@ -1,9 +1,11 @@
 from dataclasses import dataclass
+from tasks import Task
 
 @dataclass
 class Farmer:
     x: int
     y: int
+    task: Task = None
     
     def step_towards(self, target_x, target_y):
         if target_x > self.x:

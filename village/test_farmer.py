@@ -20,3 +20,7 @@ def test_farmer_arrives_and_stays():
     for _ in range(10):
         farmer.step_towards(2,1)
     assert(farmer.x, farmer.y) == (2,1)
+    
+def test_new_farmer_has_no_task():
+    farmer = Farmer(x=0, y=0)
+    assert farmer.task is None
