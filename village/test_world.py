@@ -1,5 +1,6 @@
 from world import World, distance
 
+
 def test_new_world_has_no_crops():
     world = World(width=4, height=3)
     assert world.crops == {}
@@ -70,3 +71,11 @@ def test_unripe_wheat_cannot_be_harvested():
     world.harvest(0,1)
     assert world.food == 0
     assert (0,1) in world.crops
+    
+def test_farmer_gets_a_harvest_task_when_wheat_is_ripe():
+    world = World(width=10, height=10)
+    world.plant(4, 0)
+    for _ in range(3):
+        world.tick()
+    assert world.farmer.task.kind == "harvest"
+    assert world.farmer.task.target == (4, 0)

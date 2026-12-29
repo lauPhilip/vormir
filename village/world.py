@@ -1,6 +1,7 @@
 from dataclasses import dataclass, field
 from crops import Wheat
 from farmer import Farmer
+from tasks import Task
 
 def distance(a,b):
     across = abs(a[0]-b[0]) 
@@ -25,6 +26,8 @@ class World:
         for crop in self.crops.values():
             crop.tick()
         target = self.nearest_ripe_wheat(self.farmer.x, self.farmer.y)
+        if self.farmer.task is None and target is not None:
+            self.farmer.task = Task(kind="harvest", target=target,work_left=2)
         if target is not None:
             self.farmer.step_towards(target[0],target[1])
         
