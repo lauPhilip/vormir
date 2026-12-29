@@ -6,6 +6,8 @@ class Farmer:
     x: int
     y: int
     task: Task = None
+    hunger: int = 0
+    tiredness: int = 0
     
     def step_towards(self, target_x, target_y):
         if target_x > self.x:

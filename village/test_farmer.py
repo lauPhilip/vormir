@@ -24,3 +24,11 @@ def test_farmer_arrives_and_stays():
 def test_new_farmer_has_no_task():
     farmer = Farmer(x=0, y=0)
     assert farmer.task is None
+
+def test_new_farmer_is_not_hungry():
+    farmer = Farmer(x=0, y=0)
+    assert farmer.hunger == 0
+
+def test_new_farmer_is_not_tired():
+    farmer = Farmer(x=0, y=0)
+    assert farmer.tiredness == 0
