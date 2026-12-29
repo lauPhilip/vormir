@@ -33,8 +33,10 @@ def load_sprite(path):
 
 def draw_farmer(screen, farmer, sprite):
     picture = sprite["farmer"]["down"]
-    left = farmer.x * TILE
-    top = farmer.y * TILE
+    extra_width = picture.get_width() - TILE
+    extra_height = picture.get_height() - TILE
+    left = farmer.x * TILE - extra_width // 2
+    top = (farmer.y * TILE - extra_height // 2) - 5
     screen.blit(picture, (left,top))
 
 def draw(screen, world, sprite):
