@@ -19,8 +19,8 @@ To continue in a new chat, paste this whole file together with the code you are 
 | 2.5 | A Pygame window | Pixels, reusing a pattern | Done |
 | 3 | A farmer who walks | Coordinates, `if`/`elif` | Done |
 | 3.5 | The farmer in the window | Connecting objects | Done |
-| 4 | Harvesting, and tasks with progress | Modelling work over time | **Now** |
-| 5 | Hunger, tiredness and choices | Decision logic | |
+| 4 | Harvesting, and tasks with progress | Modelling work over time | Done |
+| 5 | Hunger, tiredness and choices | Decision logic |**Now** |
 | 6 | 100 days of survival | Time, balance, randomness | |
 | 7 | Seasons and winter | Balancing, plotting results | |
 | 8 | Wood and houses | Multi-step projects | |
