@@ -63,3 +63,10 @@ def test_harvesting_ripe_wheat_gives_food_and_clears_the_tile():
     world.harvest(0,1)
     assert world.food == 5
     assert (0, 1) not in world.crops
+    
+def test_unripe_wheat_cannot_be_harvested():
+    world = World(width=3, height=2)
+    world.plant(0,1)
+    world.harvest(0,1)
+    assert world.food == 0
+    assert (0,1) in world.crops

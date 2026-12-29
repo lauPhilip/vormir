@@ -43,5 +43,7 @@ class World:
         return min(ripe, key=steps_away)
     
     def harvest(self, x, y):
-        self.food += 5
-        del self.crops[x,y]
+        crop = self.crops[x,y]
+        if crop.stage == "ripe":
+            self.food += 5
+            del self.crops[x,y]
