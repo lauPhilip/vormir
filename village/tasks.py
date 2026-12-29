@@ -7,7 +7,8 @@ class Task:
     work_left: int
     
     def work(self):
-        self.work_left -= 1
+        if not self.is_done:
+            self.work_left -= 1
         
     @property
     def is_done(self):
