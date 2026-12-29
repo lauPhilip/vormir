@@ -87,3 +87,12 @@ def test_farmer_works_on_his_task_when_he_stands_on_the_target():
         world.tick()
     assert (world.farmer.x, world.farmer.y)==(1,0)
     assert world.farmer.task.work_left == 1
+    
+def test_finished_harvest_task_gives_food_and_frees_the_farmer():
+    world = World(width=10, height=10)
+    world.plant(1,0)
+    for _ in range(5):
+        world.tick()
+    assert world.food == 5
+    assert (1,0) not in world.crops
+    assert world.farmer.task is None

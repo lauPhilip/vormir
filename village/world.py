@@ -32,6 +32,10 @@ class World:
         if task is not None:
             if task.target == (self.farmer.x, self.farmer.y):
                 task.work()
+                if task.is_done:
+                    self.harvest(task.target[0],task.target[1])
+                    self.farmer.task = None
+                    
             else:    
                 self.farmer.step_towards(task.target[0],task.target[1])
         
