@@ -50,3 +50,7 @@ def test_nearest_ripe_wheat_is_none_when_nothing_is_ripe():
     world = World(width=10, height=10)
     world.plant(1,1)
     assert world.nearest_ripe_wheat(0,0) is None
+    
+def test_new_world_has_no_food():
+    world = World(width=10, height=10)
+    assert world.food == 0

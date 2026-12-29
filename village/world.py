@@ -16,6 +16,7 @@ class World:
     height: int
     crops: dict = field(default_factory=dict)
     farmer: Farmer = field(default_factory=starting_farmer)
+    food: int = 0
     
     def plant(self, x, y):
         self.crops[(x,y)] = Wheat(growth_time=3)
