@@ -28,8 +28,12 @@ class World:
         target = self.nearest_ripe_wheat(self.farmer.x, self.farmer.y)
         if self.farmer.task is None and target is not None:
             self.farmer.task = Task(kind="harvest", target=target,work_left=2)
-        if target is not None:
-            self.farmer.step_towards(target[0],target[1])
+        task = self.farmer.task
+        if task is not None:
+            if task.target == (self.farmer.x, self.farmer.y):
+                task.work()
+            else:    
+                self.farmer.step_towards(task.target[0],task.target[1])
         
     def nearest_ripe_wheat(self, x, y):
         ripe = []

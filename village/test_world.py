@@ -79,3 +79,11 @@ def test_farmer_gets_a_harvest_task_when_wheat_is_ripe():
         world.tick()
     assert world.farmer.task.kind == "harvest"
     assert world.farmer.task.target == (4, 0)
+    
+def test_farmer_works_on_his_task_when_he_stands_on_the_target():
+    world = World(width=10, height=10)
+    world.plant(1,0)
+    for _ in range(4):
+        world.tick()
+    assert (world.farmer.x, world.farmer.y)==(1,0)
+    assert world.farmer.task.work_left == 1
