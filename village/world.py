@@ -41,3 +41,7 @@ class World:
             return distance(position, (x, y))
         
         return min(ripe, key=steps_away)
+    
+    def harvest(self, x, y):
+        self.food += 5
+        del self.crops[x,y]

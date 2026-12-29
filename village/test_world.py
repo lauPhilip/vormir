@@ -54,3 +54,12 @@ def test_nearest_ripe_wheat_is_none_when_nothing_is_ripe():
 def test_new_world_has_no_food():
     world = World(width=10, height=10)
     assert world.food == 0
+    
+def test_harvesting_ripe_wheat_gives_food_and_clears_the_tile():
+    world = World(width=3, height=2)
+    world.plant(0,1)
+    for _ in range(3):
+        world.tick()
+    world.harvest(0,1)
+    assert world.food == 5
+    assert (0, 1) not in world.crops
