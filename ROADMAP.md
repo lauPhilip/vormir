@@ -8,7 +8,7 @@ Write the code yourself, one test at a time. Try for 20 to 30 minutes before ask
 
 To continue in a new chat, paste this whole file together with the code you are working on and this message:
 
-> I'm building Vormir to practice python. You are my tutor. Guide me with small hints and examples from a different topic, such as candles, and don't show me the finished solution. Review my code when I paste it. I'm on the lesson marked "Now" in the status table.
+> I'm building Vormir to practice Python, and I want to write every line myself. You are my tutor, not my coder, so never show me the finished solution. Give one small step at a time, with a skeleton that has `...` blanks and a comment on each. When I'm stuck, explain with a similar example from a different topic, such as candles or a thermostat, and use small tables to show what happens step by step. If I ask for more help, make the hint smaller and more concrete, not longer. When I paste code, review it like a pull request: say what's right first, then name each problem and ask a question that leads me to the fix. Have me run one test at a time with `python -m pytest -k name`, and remind me to commit after each step. I'm on the lesson marked "Now" in the status table.
 
 ## Status
 
@@ -18,8 +18,8 @@ To continue in a new chat, paste this whole file together with the code you are 
 | 2 | A world drawn as text | Dictionaries, nested loops | Done |
 | 2.5 | A Pygame window | Pixels, reusing a pattern | Done |
 | 3 | A farmer who walks | Coordinates, `if`/`elif` | Done |
-| 3.5 | The farmer in the window | Connecting objects |**Now** |
-| 4 | Harvesting, and tasks with progress | Modelling work over time | |
+| 3.5 | The farmer in the window | Connecting objects | Done |
+| 4 | Harvesting, and tasks with progress | Modelling work over time | **Now** |
 | 5 | Hunger, tiredness and choices | Decision logic | |
 | 6 | 100 days of survival | Time, balance, randomness | |
 | 7 | Seasons and winter | Balancing, plotting results | |
@@ -49,9 +49,10 @@ To continue in a new chat, paste this whole file together with the code you are 
 | `village/world.py` | What exists and where, and what happens each tick |
 | `village/farmer.py` | Who the farmer is and how he moves |
 | `village/render.py` | Draws the world as text |
-| `village/window.py` | Draws the world in Pygame |
+| `village/window.py` | Loads the sprites and draws the world in Pygame |
 | `village/main.py` | Runs the text version |
 | `village/test_*.py` | Prove that each part works |
+| `assets/sprites/` | The pixel art, sorted into folders, with a README listing every file |
 
 **The most important rule:** the simulation never knows how it is drawn. `world.py`, `crops.py` and `farmer.py` must never import Pygame. That is why you could add a window without changing the world.
 
@@ -61,7 +62,7 @@ This roadmap is the path, and three other things in the repo hold the rest. `doc
 
 You do not need any of it for Part 1. Reach for the design when a lesson from Part 4 onward points at it, and paste `docs/DESIGN.md` into a new chat alongside this file when you get there.
 
-Two facts connect the art to the code you already have. The sprites are drawn on a 16 pixel grid and `TILE` is 64, so scaling them by 4 fits a tile exactly. And the needs in Lesson 5 run from 0 (fine) to 100 (collapse), while a bar on screen should be full when things are fine, so a bar shows 100 minus the need.
+Two facts connect the art to the code you already have. The tiles, crops and items are 16 by 16 pixels and `TILE` is 64, so scaling them by `SCALE = 4` fits a tile exactly. Not every sprite is that size, though: a villager is 20 by 20, a tree is 16 by 24 and a house is 48 by 48. So scale every sprite by 4 and let it keep its own shape, then place it centred across its tile with its feet on the tile's bottom edge. And the needs in Lesson 5 run from 0 (fine) to 100 (collapse), while a bar on screen should be full when things are fine, so a bar shows 100 minus the need.
 
 ## Things worth remembering
 
@@ -80,6 +81,14 @@ Two facts connect the art to the code you already have. The sprites are drawn on
 | `NameError` | The name was never created here |
 | `AttributeError` | The object has nothing with that name |
 | `KeyError` | The dictionary has no such key |
+
+**Recipe, batch, box.** `load_sprites` is the recipe, `load_sprites()` makes a fresh batch, and `sprite` is the box that was already made. Brackets mean "do it now". The same goes for `default_factory`, which wants the recipe and no brackets.
+
+**Load once, draw often.** Anything that reads a file belongs before the loop in `main()`, never inside `draw`, which runs 60 times a second.
+
+**Labels after labels.** In a call, once one argument has a name, such as `farmer=world.farmer`, every argument after it needs a name too.
+
+**Ground first.** Draw in the order things are stacked: the tile, then the crop, then the villager.
 
 **Commands**
 
@@ -416,16 +425,19 @@ Put a server around the engine that sends the state of the world to a browser an
 
 # Side quests
 
-| Quest | Good time | What it adds |
-|---|---|---|
-| Pixel-art sprites instead of squares | After Lesson 3.5 | Loading images from `assets/sprites/`, scaling by 4 |
-| Pause and speed keys | After Lesson 5 | Handling input |
-| Click a villager to see a panel with name and need bars | After Lesson 5 | From pixels back to tiles |
-| Random names for villagers | After Lesson 9 | Combining lists, seeded choice |
-| Sleeping in a house or by a fire | After Lesson 8 | A place as a resource |
-| Recolouring a sprite in code | After Lesson 21 | Working on pixels |
-| A day and night cycle | After Lesson 6 | Blending colours |
-| Claude Code as a reviewer | After Lesson 6 | Reading and judging others' code |
+| Quest | Good time | What it adds | Status |
+|---|---|---|---|
+| Pixel-art sprites instead of squares | After Lesson 3.5 | Loading images from `assets/sprites/`, scaling by 4 | Done |
+| The farmer faces the way he walks | Any time now | A new field with a test in `farmer.py`, then one lookup in the window | |
+| Varied grass with `grass_a`, `grass_b` and `grass_c` | Any time now | Picking by position, so a tile never changes its mind | |
+| Pause and speed keys | After Lesson 5 | Handling input | |
+| Click a villager to see a panel with name and need bars | After Lesson 5 | From pixels back to tiles | |
+| A day and night cycle | After Lesson 6 | Blending colours | |
+| Walking animation | After Lesson 6 | Frames over time, with `walk_a` and `walk_b` | |
+| Claude Code as a reviewer | After Lesson 6 | Reading and judging others' code | |
+| Sleeping in a house or by a fire | After Lesson 8 | A place as a resource | |
+| Random names for villagers | After Lesson 9 | Combining lists, seeded choice | |
+| Recolouring a sprite in code | After Lesson 21 | Working on pixels | |
 
 For the last one, begin with a solid set of tests. Ask it to review one file, or to write tests that try to break your code, before you ever ask it to add a feature. Read every change before you accept it.
 
@@ -438,3 +450,6 @@ Write a line or two after each lesson: what was hard, and what finally made it c
 | 1 | |
 | 2 | |
 | 2.5 | |
+| 3 | |
+| 3.5 |  |
+| Sprites | the way to approach the loading_sprite was nice, so every image becomes a dictionary |
