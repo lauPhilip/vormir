@@ -96,3 +96,8 @@ def test_finished_harvest_task_gives_food_and_frees_the_farmer():
     assert world.food == 5
     assert (1,0) not in world.crops
     assert world.farmer.task is None
+    
+def test_world_tick_makes_the_farmer_hungrier():
+    world = World(width=10, height=10)
+    world.tick()
+    assert world.farmer.hunger == 5

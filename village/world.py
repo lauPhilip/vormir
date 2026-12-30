@@ -25,6 +25,7 @@ class World:
     def tick(self):
         for crop in self.crops.values():
             crop.tick()
+        self.farmer.tick()
         target = self.nearest_ripe_wheat(self.farmer.x, self.farmer.y)
         if self.farmer.task is None and target is not None:
             self.farmer.task = Task(kind="harvest", target=target,work_left=2)
