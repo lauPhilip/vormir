@@ -24,3 +24,11 @@ def test_rested_farmer_plants_when_nothing_is_ripe():
     farmer = Farmer(x=0,y=0)
     world = World(width=10,height=10)
     assert choose_action(farmer,world) == "plant"
+
+def test_starving_and_exhausted_farmer_with_empty_store_and_ripe_wheat():
+    farmer = Farmer(x=0,y=0, tiredness=90, hunger=90)                  
+    world = World(width=10,height=10, food=0)                   
+    world.plant(10,10)
+    for _ in range(4):
+        world.tick()
+    assert choose_action(farmer, world) == "sleep"
