@@ -20,7 +20,7 @@ To continue in a new chat, paste this whole file together with the code you are 
 | 3 | A farmer who walks | Coordinates, `if`/`elif` | Done |
 | 3.5 | The farmer in the window | Connecting objects | Done |
 | 4 | Harvesting, and tasks with progress | Modelling work over time | Done |
-| 5 | Hunger, tiredness and choices | Decision logic |**Now** |
+| 5 | Hunger, tiredness and choices | Decision logic | **Now** |
 | 6 | 100 days of survival | Time, balance, randomness | |
 | 7 | Seasons and winter | Balancing, plotting results | |
 | 8 | Wood and houses | Multi-step projects | |
@@ -41,13 +41,17 @@ To continue in a new chat, paste this whole file together with the code you are 
 | 23 | Knowledge and history | Dependency graphs, template grammar | |
 | 24 | The globe | Client and server, 3D geometry | |
 
+**Where I stopped (30 Dec 2026).** Lesson 5 is half done. The farmer has `hunger` and `tiredness`, both rise by 5 every tick, and `choose_action` in `decisions.py` returns `"eat"`, `"sleep"`, `"harvest"` or `"plant"`, with five tests. The next step is Step 6: the world acts on the chosen word when the farmer has no task. After that come the roadmap's second question (when does a hungry farmer drop a task?) and my own idea of a fifth choice, `"wander"`.
+
 ## The files
 
 | File | Its one job |
 |---|---|
 | `village/crops.py` | How one plant grows |
 | `village/world.py` | What exists and where, and what happens each tick |
-| `village/farmer.py` | Who the farmer is and how he moves |
+| `village/farmer.py` | Who the farmer is, how he moves, and how his needs rise |
+| `village/tasks.py` | One piece of work: what kind, where, and how much is left |
+| `village/decisions.py` | Chooses what the farmer does next, and changes nothing |
 | `village/render.py` | Draws the world as text |
 | `village/window.py` | Loads the sprites and draws the world in Pygame |
 | `village/main.py` | Runs the text version |
@@ -89,6 +93,18 @@ Two facts connect the art to the code you already have. The tiles, crops and ite
 **Labels after labels.** In a call, once one argument has a name, such as `farmer=world.farmer`, every argument after it needs a name too.
 
 **Ground first.** Draw in the order things are stacked: the tile, then the crop, then the villager.
+
+**Store or compare.** `=` stores a value and `==` asks whether two values are equal. An `assert` always asks.
+
+**Nothing is not a word.** `None` is Python's "nothing here". `"None"` in quotes is a piece of text, and so is not nothing.
+
+**Tuples.** `(4, 7)` with round brackets is a tuple, not a list. It cannot be changed, which is why it can be a dictionary key. When a method wants an x and a y, split it with `target[0]` and `target[1]`.
+
+**Has or does.** Something an object has is read without brackets, such as `world.food` or `task.is_done`. Something it does is called with brackets, such as `world.plant(2, 1)` or `task.work()`.
+
+**Inside the loop or after it.** A line indented under a `for` runs once per round. A line that lines up with the `for` runs once, afterwards.
+
+**A number with a name.** A number I chose myself, such as `HUNGRY = 70`, gets a name in capitals at the top of the file, and the code uses the name.
 
 **Commands**
 
@@ -226,6 +242,8 @@ def test_rested_farmer_plants_when_nothing_is_ripe():
 ```
 
 **Hints.** Start with plain rules in order of importance. `choose_action` should only *return* a choice and never change anything, which is what makes it so easy to test.
+
+**Decided so far.** Harvesting takes 2 ticks of work and gives 5 food. Hunger and tiredness each rise by 5 per tick. He counts as hungry from 70 and tired from 80. The rules are checked in order: eat, sleep, harvest, plant. A starving and exhausted farmer with an empty store and ripe wheat rests first, so that he has the energy to walk there, and a test pins that down.
 
 **Decide, then write a test for it.** He is starving *and* exhausted, the storehouse is empty, and the wheat is ripe. What does he do? And if he gets hungry halfway through a task, when does he drop it?
 
@@ -430,6 +448,7 @@ Put a server around the engine that sends the state of the world to a browser an
 | Pixel-art sprites instead of squares | After Lesson 3.5 | Loading images from `assets/sprites/`, scaling by 4 | Done |
 | The farmer faces the way he walks | Any time now | A new field with a test in `farmer.py`, then one lookup in the window | |
 | Varied grass with `grass_a`, `grass_b` and `grass_c` | Any time now | Picking by position, so a tile never changes its mind | |
+| Villagers wander when there is nothing useful to do | After Lesson 5 | A fifth word from `choose_action`, and a random step with a seed | |
 | Pause and speed keys | After Lesson 5 | Handling input | |
 | Click a villager to see a panel with name and need bars | After Lesson 5 | From pixels back to tiles | |
 | A day and night cycle | After Lesson 6 | Blending colours | |
@@ -452,4 +471,6 @@ Write a line or two after each lesson: what was hard, and what finally made it c
 | 2.5 | |
 | 3 | |
 | 3.5 |  |
+| 4 | |
+| 5 | |
 | Sprites | the way to approach the loading_sprite was nice, so every image becomes a dictionary |
