@@ -18,3 +18,7 @@ class Farmer:
             self.y -= 1
         elif target_y > self.y:
             self.y += 1
+            
+    def tick(self):
+        self.hunger += 5
+        self.tiredness += 5

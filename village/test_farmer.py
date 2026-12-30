@@ -32,3 +32,9 @@ def test_new_farmer_is_not_hungry():
 def test_new_farmer_is_not_tired():
     farmer = Farmer(x=0, y=0)
     assert farmer.tiredness == 0
+    
+def test_farmer_gets_hungrier_and_more_tired_each_tick():
+    farmer = Farmer(x=0, y=0)
+    farmer.tick()
+    assert farmer.hunger == 5
+    assert farmer.tiredness == 5
