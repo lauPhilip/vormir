@@ -2,6 +2,7 @@ from dataclasses import dataclass
 from tasks import Task
 
 MEAL = 30
+MAX_VALUE = 100
 
 @dataclass
 class Farmer:
@@ -24,6 +25,10 @@ class Farmer:
     def tick(self):
         self.hunger += 5
         self.tiredness += 5
+        if self.hunger > MAX_VALUE:
+            self.hunger = MAX_VALUE
+        if self.tiredness > MAX_VALUE:
+            self.tiredness = MAX_VALUE
     
     def eat(self):
         self.hunger -= MEAL
