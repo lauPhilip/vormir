@@ -39,9 +39,9 @@ To continue in a new chat, paste this whole file together with the code you are 
 | 21 | Many peoples | Relation scoring, predator and prey | |
 | 22 | A language of their own | The naming game, set overlap | |
 | 23 | Knowledge and history | Dependency graphs, template grammar | |
-| 24 | The globe | Client and server, 3D geometry | |
+| 24 | The globe | 3D geometry, a second view | |
 
-**Where I stopped (30 Dec 2026).** Lesson 5 is half done. The farmer has `hunger` and `tiredness`, both rise by 5 every tick, and `choose_action` in `decisions.py` returns `"eat"`, `"sleep"`, `"harvest"` or `"plant"`, with five tests. The next step is Step 6: the world acts on the chosen word when the farmer has no task. After that come the roadmap's second question (when does a hungry farmer drop a task?) and my own idea of a fifth choice, `"wander"`.
+**Where I stopped (1 Jan 2027).** Lesson 5 is half done. The farmer has `hunger` and `tiredness`, both rise by 5 every tick, and `choose_action` in `decisions.py` returns `"eat"`, `"sleep"`, `"harvest"` or `"plant"`, with five tests. The next thing to write is Step 6a, the farmer's `eat` method, and the whole of Step 6 is laid out under Lesson 5. Over New Year the roadmap took on many new ideas. The handful closest to where I am are in the Next table near the end, and the rest is a menu to pick from.
 
 ## The files
 
@@ -60,9 +60,39 @@ To continue in a new chat, paste this whole file together with the code you are 
 
 **The most important rule:** the simulation never knows how it is drawn. `world.py`, `crops.py` and `farmer.py` must never import Pygame. That is why you could add a window without changing the world.
 
+## Design rules
+
+These decide what belongs in Vormir. When a new idea comes up, check it against them first.
+
+| Rule | What it means |
+|---|---|
+| The simulation never knows how it is drawn | The most important rule, from above. The text view and the Pygame window already prove it, and the globe will be a third view |
+| A village you watch | A mechanic fits if the villagers do it by themselves, and does not fit if it needs someone to play |
+| A Python desktop app | Vormir stays in Python and on the desktop. There is no browser, server or JavaScript, so everything is one language and one program |
+| No language models inside Vormir | Every behaviour and every line of text comes from code and data I wrote. Methods I train myself on Vormir's own runs, such as Q-learning or a small neural net, are fine |
+| Unpredictable to watch, repeatable to run | All randomness goes through one seeded `random.Random`. With a fixed seed a test checks the exact result, and over many choices it checks the tendency |
+| The map remembers what happened on it | Every action leaves a mark, so the history of a village can be read by looking at it |
+| A resource earns its place | Only add a resource if someone needs it and it is scarce somewhere. Otherwise it is one more number in the store |
+
+Four mechanics are left out on purpose, because each would turn the simulation into a game that is played: the watcher placing buildings, quests handed to the watcher, controlling one villager, and a tech tree to click through.
+
+The marks the map can carry are listed here so they stay in view. Most of them arrive in a later lesson.
+
+| What happened | The mark it leaves | Lesson |
+|---|---|---|
+| People walk the same way often | A path wears in | After 6 |
+| A tree is felled | A stump, then a sapling, then a tree again | 8 |
+| The same crop is grown year after year | Poor soil, then fallow land | 19 |
+| A farm is abandoned | Weeds, wildflowers, then saplings | 10 |
+| A house is abandoned | Ruins | 23 |
+| Someone dies | A gravestone | 10 |
+| A fire passes | Burnt tiles that slowly turn green | 19 |
+
 ## The bigger picture
 
 This roadmap is the path, and three other things in the repo hold the rest. `docs/DESIGN.md` is the full design: the architecture, the libraries, the target folder layout and a feature map of every idea with what it depends on, the algorithm behind it and the lesson that delivers it. `docs/features.json` is the same feature map as data. `assets/sprites/` holds the pixel art, with its own README listing every file.
+
+The design already describes some of what was added to this roadmap in January 2027, such as regrowth, carrying, thirst, loanwords, interpreters, writing and the library. Where the two overlap, the roadmap says when to build it and the design says how it connects.
 
 You do not need any of it for Part 1. Reach for the design when a lesson from Part 4 onward points at it, and paste `docs/DESIGN.md` into a new chat alongside this file when you get there.
 
@@ -245,9 +275,20 @@ def test_rested_farmer_plants_when_nothing_is_ripe():
 
 **Decided so far.** Harvesting takes 2 ticks of work and gives 5 food. Hunger and tiredness each rise by 5 per tick. He counts as hungry from 70 and tired from 80. The rules are checked in order: eat, sleep, harvest, plant. A starving and exhausted farmer with an empty store and ripe wheat rests first, so that he has the energy to walk there, and a test pins that down.
 
+**Step 6: the world acts on his choice.** `choose_action` answers with a word, and nothing listens to it yet. Connect the words one at a time, each with its own test.
+
+| Step | What | Also in this step |
+|---|---|---|
+| 6a | The farmer can eat. Hunger goes down by one meal and never below 0 | Neither need ever goes above 100 |
+| 6b | The world asks `choose_action` when he has no task, and `"eat"` takes food from the store | The store is a place: a storehouse tile he walks to, with an eat task that has a target like harvest. He starts at a home tile and not in the corner. Print one line per tick saying what he chose |
+| 6c | `"sleep"` is a task, and sleep takes time | A finished task does what its `kind` says, so only a harvest task harvests. Tiredness must not rise while he sleeps. Then show the eat and sleep sprites, a `zzz` bubble and the food count in the window |
+| 6d | `"harvest"` is started by the choice and not automatically | Some older world tests will go red. For each one, decide whether the test or the code is out of date |
+| 6e | The world knows what each tile is: grass, soil, water or rock. `plant` works only on soil and only on the map, and he plants on the nearest free soil | Planting costs 1 food as seed, so eating and planting compete. When there is no free soil he needs a word for nothing to do, such as `"wander"`. A set fits well for the soil tiles |
+| 6f | He gets hungry halfway through a task. Decide when he drops it, then write the test | This is the roadmap's second question below |
+
 **Decide, then write a test for it.** He is starving *and* exhausted, the storehouse is empty, and the wheat is ripe. What does he do? And if he gets hungry halfway through a task, when does he drop it?
 
-**Stretch.** When the rules get messy, give every action a score and pick the highest. Keep the old tests, and check that they still pass.
+**Stretch.** When the rules get messy, give every action a score and pick the highest. Keep the old tests, and check that they still pass. Three things build on that and make him harder to predict. Give each villager his own limits, so "hungry at" and "tired at" become fields instead of constants. Add a little seeded noise to the scores, so a hungry man usually eats but sometimes finishes the row first. And try degrees instead of hard limits, where "a bit hungry" and "very tired" score differently, which is called fuzzy logic.
 
 ## Lesson 6: 100 days of survival
 
@@ -258,6 +299,21 @@ Then run the simulation for 100 days without a window. When something is random,
 **Prove it with tests.** The same seed gives exactly the same village after 100 days. A farmer with no food and no crops starves. With your chosen numbers, he survives all 100 days.
 
 **Think about it.** In which order should things happen within a tick: crops, hunger, choice, movement? Try two different orders and see whether the result changes.
+
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Foraging | Berry bushes that empty and regrow, a second food source that keeps him alive before the first harvest. A second kind of task and a regrowth timer, with `bush_berries`, `bush_empty` and `item_berries` |
+| A day rhythm | He works by day and sleeps at night, instead of whenever tiredness hits 80. The time of day is worked out from the tick number with `%` |
+| The world's clock | Tick, day and time of day in one place, shown in the top bar |
+| Things that stand on a tile | Trees, bushes and rocks as things the world knows about, which foraging and Lesson 8 both need |
+| Thirst | A third need beside hunger and tiredness. He drinks at a river or a well, with `icon_thirst` and `well` |
+| Fishing | Another way to eat, with `item_fish` |
+| Mistakes | A small seeded chance that a harvest gives less or a task takes longer. Test the average over many runs |
+| Whims | Now and then he does something useless, such as wandering or sitting by the fire |
+| Work is more tiring than walking | Tiredness rises faster while he works on a task. This is tuning |
+| Rules that must always hold | A test that runs 1,000 random ticks and checks that food is never negative and no need leaves 0 to 100 |
 
 **Part 1 is finished when** you can open the window, leave it alone, and come back to a living farmer.
 
@@ -275,6 +331,16 @@ Crops stop growing in winter, so food must be stored in advance. Work out the se
 
 **Experiment.** Run 100 villages with different seeds and plot the stored food over time with matplotlib. Which single number decides whether he survives?
 
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Firewood and warmth | Wood that is burned is gone, so in winter the village chooses between building and staying warm. Cold is a fourth need that only matters in winter and is met by a fire, a house or warm clothes, with `bubble_cold`, `icon_temperature` and the campfires |
+| Watered soil | Wheat grows faster on watered soil, either close to water or watered by hand as a task, with `soil_watered` |
+| The season on the clock | The season joins the day in the top bar |
+| A small event deck | A shuffled, seeded pile of a few events, such as a storm, a blight and a good year. The full deck comes in Lesson 19 |
+| Let the computer tune the numbers | Run hundreds of villages with different values and search for the set where about half survive the winter. Start with hill climbing |
+
 ## Lesson 8: Wood and houses
 
 Add trees, wood, and a house that takes several steps: choose a spot, fetch the wood, then build for a few days. A building site must remember its progress if the farmer leaves to eat.
@@ -282,6 +348,32 @@ Add trees, wood, and a house that takes several steps: choose a spot, fetch the 
 To choose a spot, score every free tile by its distance to the fields and other houses, then take the best one. Small changes to the score will give villages with very different shapes.
 
 **Prove it with tests.** Building can't start without enough wood. A half-built house keeps its progress. Nothing is built on top of a crop.
+
+**Resources for building, added in January 2027.** Every resource follows the pattern you wrote for wheat, and your `Task` already fits all of them.
+
+| Step | Wheat, which you have | Wood | Stone |
+|---|---|---|---|
+| A thing stands on a tile | Ripe wheat | A tree | A rock |
+| A task with work left | Harvest, 2 ticks | Chop, longer | Quarry, longer still |
+| The result goes in the store | 5 food | Wood | Stone |
+| What is left on the tile | Bare soil | A stump | A worn-out rock |
+| Does it come back? | When replanted | Yes, slowly, or faster if someone plants a sapling | No |
+
+Trees grow back and stone does not, so a village that builds a lot clears its forest and uses up its rocks, and must walk further or replant.
+
+| Addition | What it means |
+|---|---|
+| One store for several goods | `world.food` becomes a stock with food, wood and stone in it. A dictionary fits well |
+| Chop, and the stump that follows | Stump, then sapling, then tree, each after a number of days, with `tree`, `stump`, `sapling` and `item_log` |
+| Plant a tree | A new word for `choose_action`, chosen when wood is short and trees are far away |
+| Quarry stone | Rocks that wear out for good, with `rock`, `rock_depleted` and `item_stone` |
+| Buildings with a price | A house costs wood, and a bigger building costs wood and stone |
+| A well | A small building that costs stone, so a village away from the river can still drink |
+| Carrying | A villager holds only a few goods at a time, so a harvest means trips back to the store. Later a wheelbarrow or cart carries more |
+
+Mining ore, smelting iron and making tools stay later, with roles and tools in Lesson 14 and the caves in Lesson 20.
+
+**Prove these with tests too.** A felled tree gives wood and leaves a stump. A stump becomes a tree again after enough days. A worn-out rock gives nothing. The stock never goes below zero.
 
 ## Lesson 9: A second villager
 
@@ -292,6 +384,14 @@ Now the interesting problem appears: two villagers want the same wheat. Let the 
 **Prove it with tests.** Two villagers never claim the same job. If a villager dies, the job becomes free again.
 
 **Think about it.** If the first villager in the list always chooses first, is that fair? How could you change it without losing repeatable runs?
+
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| One at a time | Only one villager can use the well, the mill or the anvil at once, and the others wait or go elsewhere. In real software this is called resource locking |
+| A tile remembers who works it | Each soil tile has an owner or nobody, and villagers prefer their own field. Nothing is drawn for it |
+| Techniques to try here | A priority queue for the job list, and assigning villagers to jobs so the total walking is smallest. Both are in the Algorithms table of the menu |
 
 ## Lesson 10: Families and generations
 
@@ -307,6 +407,17 @@ Children eat but can't work yet, and old villagers eventually die. Save and load
 
 **Experiment.** Plot the population over 50 years. Look for baby booms, and for what happens the winter after one.
 
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Household land | A household with a house, such as a farmer with a partner and children, claims the house and the land around it. Every tile within a few steps belongs to it, using the `distance` function from Lesson 3.5, and a larger household claims more. Ownership is a fact the world knows, and nothing is drawn for it |
+| Shared land | Unowned land stays open: forest, meadow, paths and the common store. One design question is still open, which is whether a village has a common field beside the private plots or private plots only |
+| Care shows | Owned land that is tended gets richer, and land whose owner is away or dead goes wild |
+| Land is inherited | Land is split among the children, so big farms break into narrow strips over generations |
+| A gravestone | The dead leave a mark on the map |
+| Techniques to try here | Stable matching for pairing couples. It is in the Algorithms table of the menu |
+
 ---
 
 # Part 3: A living world
@@ -321,6 +432,15 @@ Add water or rocks as obstacles, and replace `step_towards` with real pathfindin
 
 **Scale.** Fill a large map with animals until it gets slow. Measure with `cProfile` *before* optimising, because the slow part is often not where you expect.
 
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Fences | Built only around what needs protecting, which is a crop field or an animal pen. Never around a house, a wood or open grass. A fence costs wood and work, like a small house, and animals cannot walk through it. It exists because deer eat unfenced crops and livestock wander off. To place it, each field tile looks at its four neighbours and gets a fence on every side that is not field |
+| Animal products | Meat, hides, wool, milk and eggs, so food no longer depends only on the harvest |
+| Water in the way | He walks around a pond or river until someone builds a bridge, with `path_bridge` |
+| Techniques to try here | Dijkstra with terrain costs between BFS and A*, boids for flocks and herds, and a spatial grid for "who is near me" at the scale step. All three are in the Algorithms table of the menu |
+
 ## Lesson 12: Neighbouring villages
 
 Several villages trade what they have too much of, quarrel over land, and split when they get too crowded. The villages and the roads between them form a graph.
@@ -328,6 +448,13 @@ Several villages trade what they have too much of, quarrel over land, and split 
 Let the world record every important event, such as a birth, a new house or a hard winter. From that list you can write the history of the village, and perhaps even draw it as comic panels.
 
 **Prove it with tests.** Trade never creates or destroys food. Every event in the history has a date and somebody it happened to.
+
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| A small event list sooner | You can print events to the terminal long before this lesson, for example "day 12: first harvest". This lesson turns that list into history |
+| Techniques to try here | A minimum spanning tree for the cheapest road network between settlements. It is in the Algorithms table of the menu |
 
 ---
 
@@ -351,6 +478,13 @@ Villagers stop being interchangeable. Start with three roles, farmer, woodcutter
 
 **Think about it.** What should a village do when everyone wants to be a woodcutter?
 
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Boredom | The longer a villager repeats one kind of task, the lower it scores, so he switches by himself |
+| Tools from ore | Mining ore and smelting iron give tools that make work faster |
+
 ## Lesson 15: Coins and trade
 
 Until now food and wood belonged to the village. Give each villager their own inventory and coins. When one has more than they need and another has too little, a sale moves goods one way and coins the other at a fixed price. Once that works, let the price creep up when a thing is scarce and down when it is plentiful.
@@ -359,6 +493,12 @@ Until now food and wood belonged to the village. Give each villager their own in
 
 **Think about it.** Where do the first coins come from, and what happens to prices if you hand out too many?
 
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Land has a price | Land can be bought and sold for coins, so one family may slowly own half the valley |
+
 ## Lesson 16: Bonds, traits and gossip
 
 Every pair of villagers gets a number for how much they like each other, which rises when they work or eat together and falls after a quarrel. Each villager is born with a few traits that tilt their choices, and remembers the last few things done to them. News then travels from one villager to the next when they meet, instead of everyone knowing everything at once.
@@ -366,6 +506,13 @@ Every pair of villagers gets a number for how much they like each other, which r
 **Prove it with tests.** Liking between two villagers is the same whichever one you ask. A piece of news cannot reach a villager who has met nobody. Couples from Lesson 10 now form between villagers who like each other.
 
 **Think about it.** A villager acts on news that is no longer true. Is that a bug or a feature?
+
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Messages | Every exchange is a small message with a topic, a subject and a place, such as "wolves, seen, north field". It is used for news and gossip here, for warnings in Lessons 11 and 21, for trade offers in Lesson 15 and for teaching in Lesson 17. From Lesson 22, language decides how much of a message arrives |
+| He only knows what he has seen | A villager walks to where wheat was ripe and may find it gone. The world and what a villager believes become two different things |
 
 ---
 
@@ -379,6 +526,22 @@ Houses that stand close together become a settlement with a name and a shared st
 
 **Think about it.** A school costs food now and pays off when the children grow up. How would you show that delay in a plot?
 
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Recipes as data | Once several things are made from other things, write one table and not code for each. The code only knows how to follow a recipe, and adding a resource means adding a row, as with the roles in Lesson 14 |
+| Goal planning | A villager who wants bread reads the recipe table backwards: bread needs flour, flour needs wheat, wheat needs a harvest |
+
+A recipe table could start like this.
+
+| Makes | Needs | Where | Work |
+|---|---|---|---|
+| Flour | 2 wheat | Mill | 3 |
+| Bread | 1 flour, 1 firewood | Cookhouse | 2 |
+| Cloth | 2 wool | Workshop | 4 |
+| Iron | 2 ore, 2 firewood | Workshop | 6 |
+
 ## Lesson 18: Law, health and belief
 
 Give the settlement an inner life. Sickness spreads between villagers who live close together, and a healer slows it. A hungry or resentful villager may steal, the households gather to judge them, and the judgement can be a fine, a duty or exile. Mood becomes a fifth need, lifted by feasts, music and free time.
@@ -386,6 +549,14 @@ Give the settlement an inner life. Sickness spreads between villagers who live c
 **Prove it with tests.** Sickness cannot jump to a villager with no sick neighbour. An exiled villager no longer belongs to any settlement. Mood never leaves its range.
 
 **Think about it.** What stops an outlaw from simply walking back in?
+
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Land disputes | Two claims meet and the households judge. A boundary moves, and two families like each other less |
+| Moods that linger | A bad night or a failed harvest lowers mood for a while, and a low mood makes a villager slower and more likely to wander |
+| Herbs | Gathered herbs are what the healer works with, using `herb_plant` and `item_herbs` |
 
 ## Lesson 19: A generated world
 
@@ -395,6 +566,15 @@ Stop placing tiles by hand. Generate the map from a seed, with height, warmth an
 
 **Think about it.** Your code has added and subtracted one from x and y since Lesson 3. How many places need to change for the map to wrap, and how could that be one place?
 
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Soil by biome | The full version of the soil tiles from Lesson 5. Each biome decides how much soil it has, so a steppe village has a small field and a river valley a large one. Soil can be rich, poor or worn out, with `soil_rich`, `soil_poor` and `tile_fallow` |
+| Rain and drought | Rain waters the fields and fills the wells, and a drought dries them out |
+| The full event deck | Storm, blight, locusts, a wandering trader, a good year. No two runs are alike, but the same seed gives the same story |
+| Techniques to try here | A cellular automaton for fire spreading from tile to tile, and a Markov chain for weather where tomorrow depends on today. Both are in the Algorithms table of the menu |
+
 ## Lesson 20: Territory, scouts and caves
 
 Each tile now belongs to the nearest settlement, which draws borders. Tiles nobody has visited stay hidden until a scout explores them, and what a scout learns becomes a map that can be traded. Mountains get cave entrances that lead to a dark biome with ore and mushrooms.
@@ -402,6 +582,13 @@ Each tile now belongs to the nearest settlement, which draws borders. Tiles nobo
 **Prove it with tests.** Every reachable tile belongs to exactly one settlement. A hidden tile gives away nothing about what is on it. A villager without a torch cannot see inside a cave.
 
 **Think about it.** Territory, nearest wheat, sickness and fog are the same algorithm in different clothes. What do they share?
+
+**Added in January 2027.** Take these when you reach the lesson, a few at a time.
+
+| Addition | What it means |
+|---|---|
+| Crystal | Something rare from the caves that is worth trading |
+| Territory and household land | Territory is the settlement's version of the household land from Lesson 10, and the same neighbour check that places fences draws the borders |
 
 ## Lesson 21: Many peoples
 
@@ -419,6 +606,23 @@ Villagers start without shared words. When one needs to tell another about a thi
 
 **Think about it.** Nobody chose the winning word. Where did the decision come from?
 
+**Added in January 2027.** The first three are the ones to do first. Together they give languages that look different, visibly grow apart, and matter.
+
+| Addition | What it means |
+|---|---|
+| Sounds per region | Each region has its own small set of syllables, and new words are built from them, so you can tell where a word is from by how it looks. It uses the Markov chain |
+| Drift | Each generation learns the words slightly wrong, a letter at a time, so one language slowly becomes two after a village splits |
+| An understanding score | A number from how many words two villagers share and how similar the rest are. It uses edit distance, a classic algorithm for how different two words are |
+| Loanwords | A village with no word for something takes its trading partner's word, so a word is the same along a trade route and different beyond it |
+| Go-betweens | Children of mixed families and travelling traders know both languages, which makes the interpreter a role that settlements value |
+| Writing | A settlement with a library carves its words as glyphs, with the 24 `glyph` sprites and `rune_stone` |
+| Names that mean something | People and places are named in the local language |
+| A family tree of languages | Work out from the words alone which languages are related, then check the tree against the real history of who split from whom |
+
+To watch it, `bubble_talk` can show a few glyphs when two villagers speak, and the villager panel can list his words.
+
+**Prove these with tests too.** Words from one region use only that region's syllables. Two settlements that split drift apart over generations. The understanding score is the same whichever of the two you ask.
+
 ## Lesson 23: Knowledge and history
 
 Scholars, teachers and inventors produce knowledge, which a settlement spends on advancements along five tracks, where each advancement needs the ones before it. A library keeps knowledge when its people die, and ruins let later settlements recover what was lost. Turn the event list into a readable chronicle with named eras, and add a view where you can follow one villager, open a family tree and jump to bookmarked moments.
@@ -427,15 +631,29 @@ Scholars, teachers and inventors produce knowledge, which a settlement spends on
 
 **Think about it.** If the chronicle exaggerates a little with each retelling, at what point has it stopped being history?
 
+**Added in January 2027.** One change makes books and teaching matter: knowledge belongs to a villager, not to the village.
+
+| Addition | What it means |
+|---|---|
+| Each villager knows things | A set per person: a recipe from the recipe table, a skill, where the ore is. A village can only bake bread if someone there knows how |
+| Teaching | One piece of knowledge passes from one villager to another, and it takes time, like a task for two |
+| Knowledge can die | When the last person who knows something dies, it is gone, unless it was taught or written down |
+| Books | An object that holds one piece of knowledge. It takes long work to write, and can be stored in a library, carried, traded, burnt or found in ruins |
+| Reading | Needs literacy, which is taught at the school, and the book's language. A book from another region needs a go-between |
+| Copying | A hand-copied book can pick up small errors, while spoken retelling changes much more, so written knowledge stays truer than gossip |
+| The chronicle has an author | The history is written by a scribe or skald inside the village, who records only what he saw or was told. Two villages can have different accounts of the same raid |
+
+**Prove these with tests too.** A villager cannot teach what he does not know. After teaching, both know it. A settlement whose last baker dies without a pupil or a book can no longer bake. A book in an unknown language teaches nothing.
+
 ---
 
 # Part 6: The globe
 
 ## Lesson 24: The globe
 
-Put a server around the engine that sends the state of the world to a browser and accepts commands back. Then replace the flat map with a sphere of hexagon tiles drawn in 3D. If the sim has only ever asked the world for a tile's neighbours, the systems do not change at all.
+Replace the flat map with a sphere of hexagon tiles drawn in 3D, as a second view beside the Pygame window. Vormir stays a Python desktop app, so the globe is drawn with a Python 3D library and not in a browser. Pygame is 2D only, and the candidates are Panda3D, Ursina, which is a simpler layer on top of Panda3D, and raylib through `pyray`. Choose when you get here. If the sim has only ever asked the world for a tile's neighbours, the systems do not change at all.
 
-**Prove it with tests.** The engine runs the same with and without a browser connected. Every tile on the sphere has five or six neighbours, and exactly twelve have five. A command sent from the browser takes effect on the next tick and not before.
+**Prove it with tests.** The engine runs the same with no view, with the Pygame view and with the globe view. Every tile on the sphere has five or six neighbours, and exactly twelve have five. A command sent from a view takes effect on the next tick and not before.
 
 **Think about it.** Which decision in which early lesson made this last step possible?
 
@@ -443,22 +661,138 @@ Put a server around the engine that sends the state of the world to a browser an
 
 # Side quests
 
+There are two levels. **Next** holds the handful of things closest to where I am. **Menu** holds everything else, grouped by theme. The menu is to pick from, not to finish.
+
+## Next
+
+| What | Where | Status |
+|---|---|---|
+| Step 6, the world acts on his choice | Lesson 5, six small steps | |
+| A top bar, and the map moved down | Any time, and it only touches `window.py`. On the top row the farmer's head is cut off, because his sprite is 80 pixels tall on a 64-pixel tile. Move the whole map down by one named number and use the strip for `hud_topbar.png`, which is 160 wide, and 160 times 4 is 640, the width of the world. Show the food count, and later the day | |
+| A map read from a text file | After Lesson 5. A file of letters, such as `g` for grass and `w` for water, that the world builds itself from. It teaches file reading and looping over text, with `water_a`, `rock`, `tree`, `pine`, `wildflowers` and `path_a` | |
+| Foraging and a day rhythm | Lesson 6 | |
+| Paths that wear in | After Lesson 6. Tiles walked over often turn into a path, so roads appear by themselves between field, store and house. Counting in a dictionary and a threshold, with `path_a` and `path_b` | |
+
+## Menu
+
+### Look and feel
+
 | Quest | Good time | What it adds | Status |
 |---|---|---|---|
 | Pixel-art sprites instead of squares | After Lesson 3.5 | Loading images from `assets/sprites/`, scaling by 4 | Done |
 | The farmer faces the way he walks | Any time now | A new field with a test in `farmer.py`, then one lookup in the window | |
 | Varied grass with `grass_a`, `grass_b` and `grass_c` | Any time now | Picking by position, so a tile never changes its mind | |
-| Villagers wander when there is nothing useful to do | After Lesson 5 | A fifth word from `choose_action`, and a random step with a seed | |
 | Pause and speed keys | After Lesson 5 | Handling input | |
-| Click a villager to see a panel with name and need bars | After Lesson 5 | From pixels back to tiles | |
+| Click a villager to see a panel with name and need bars | After Lesson 5 | From pixels back to tiles. The bars are drawn in code as rectangles. From Lesson 10, the selected household's land lights up while it is selected | |
 | A day and night cycle | After Lesson 6 | Blending colours | |
 | Walking animation | After Lesson 6 | Frames over time, with `walk_a` and `walk_b` | |
-| Claude Code as a reviewer | After Lesson 6 | Reading and judging others' code | |
 | Sleeping in a house or by a fire | After Lesson 8 | A place as a resource | |
-| Random names for villagers | After Lesson 9 | Combining lists, seeded choice | |
+| Random names for villagers | After Lesson 9 | Combining lists, seeded choice, and later a Markov chain that builds names letter by letter | |
 | Recolouring a sprite in code | After Lesson 21 | Working on pixels | |
 
-For the last one, begin with a solid set of tests. Ask it to review one file, or to write tests that try to break your code, before you ever ask it to add a feature. Read every change before you accept it.
+### World and mechanics
+
+| Quest | Good time | What it adds |
+|---|---|---|
+| Storage limits | Lesson 8 or 17 | The store has a size. What does not fit is left outside and spoils, so a great harvest becomes a problem |
+| Newcomers and leavers | Lesson 9 or 12 | People arrive when the village has spare food and houses, and leave when it is hungry |
+| Milestones | Lesson 12 | The village notices its own firsts, such as the first winter survived, with a line in the chronicle and a `hud_banner` on screen |
+| Wear and repair | Lesson 14 | Tools and houses wear out, so a village has to keep itself up |
+| Favours | Lesson 16 | Help someone build and they owe you help. A ledger of who owes whom |
+| Gathered goods | Lesson 6 or 18 | Mushrooms, honey, reeds for thatch and shellfish |
+
+### Behaviour
+
+| Quest | Good time | What it adds |
+|---|---|---|
+| Villagers wander when there is nothing useful to do | Step 6e of Lesson 5 | A fifth word from `choose_action`, and a random step with a seed |
+| Personal limits, scores with noise, fuzzy logic | Lesson 5 stretch | Described under Lesson 5 |
+| Whims and mistakes | Lesson 6 | Described under Lesson 6 |
+| Boredom | Lesson 14 | Described under Lesson 14 |
+| He only knows what he has seen | Lesson 16 or 20 | Described under Lesson 16 |
+| Moods that linger | Lesson 18 | Described under Lesson 18 |
+
+### Learning
+
+These are for practising machine learning on a world I understand completely. `choose_action(farmer, world)` is already a policy, `world.tick()` is the environment step, the four words are the actions, and staying alive is the reward. All of them need Lesson 6 first, because learning takes thousands of fast, repeatable runs without a window and something to lose.
+
+The order to learn in has three steps, and each adds one new difficulty. First the gridworld, where the state is only a position. Then the farmer who learns when to eat, sleep and work, with the hand-written rules as the benchmark. Then two learners at once, with wolves and deer.
+
+| Quest | Good time | What it is |
+|---|---|---|
+| Finding the way by trial and error | After Lesson 6 | A gridworld. He learns a route around water and rocks with no pathfinding code, and the Q-table can be printed as a map of arrows. Later, compare its step count with A* from Lesson 11, which stays the real answer |
+| A farmer who learns | After Lesson 6 | Tabular Q-learning. The state is a few yes or no facts, such as hungry, tired, ripe wheat and food in store. The Q-table is a dictionary. Train over many seeded runs and compare with the rules in `decisions.py` |
+| Learning by imitation | After Lesson 6 | Train a decision tree to copy `choose_action` from a log of his choices, then read the tree and compare it with the rules |
+| Ant colony trails | After Lesson 6 | Villagers leave a scent on tiles that led to food, and others follow the strongest scent. The clever version of paths that wear in |
+| Predict the winter | Lesson 7 | Supervised learning. Predict in autumn whether a village survives, trained on thousands of my own runs with scikit-learn. A good first step into machine learning |
+| Storing for winter | Lesson 7 | How much to eat now and how much to keep. The reward arrives months later, which is the central difficulty in reinforcement learning |
+| What to plant | Lesson 7 or 19 | A bandit that has to keep up as seasons and soil change |
+| A village planner that learns | Lesson 8 or 17 | Where to put the next house or field, judged by how the village does afterwards |
+| A watcher agent | After Lesson 8 | An agent that learns to keep a village alive, or to break it |
+| Traits that evolve | Lesson 10 | Children inherit their parents' limits with small changes, so the village adapts over generations. Not reinforcement learning, but a close relative |
+| Wolves and deer | Lesson 11 or 21 | The wolf learns to hunt and the deer learns to flee, each training against the other |
+| Neuroevolution | Lesson 11 | Animals with a tiny neural network written in NumPy. The survivors have offspring with slightly changed brains. The most fun to watch |
+| Clustering villages | Lesson 12 or 17 | Sort a hundred finished villages into types with k-means, without telling it the types |
+| The storyteller | After Lesson 12 | An agent that controls weather and events to keep the village's story neither too easy nor hopeless |
+| Vormir as a Gymnasium environment | After Lesson 13 | A `reset` and a `step` around the engine, so standard libraries can train on it |
+| Each villager learns his own favourites | Lesson 14 | A bandit: which field or job pays off best for him |
+| Traders who learn a price | Lesson 15 | Prices emerge from learning instead of a formula |
+| Beliefs that update | Lesson 16 or 20 | A villager holds a probability that a field has ripe wheat and updates it with Bayes' rule |
+| Scouts who seek the new | Lesson 20 | Curiosity as a reward |
+| Guards who learn where to stand | Lesson 21 | Against raiders who may be learning too |
+| Diplomacy that learns | Lesson 21 | When to trade, ally or raid. Also game theory, with share or cheat each winter and strategies such as tit-for-tat, and looking ahead by simulating a few seasons forward |
+
+Reinforcement learning is the wrong tool in three situations.
+
+| Situation | Better tool | Example |
+|---|---|---|
+| An exact algorithm exists | Use the algorithm | A* finds the shortest path every time |
+| I want to decide the behaviour myself | Rules and tests | Law and judgement in Lesson 18 |
+| I want to understand why a villager did something | Scores I can read | "Hunger scored 80" explains more than a table of numbers |
+
+### Algorithms
+
+The roadmap already teaches BFS and A*, flood fill, connected components, Voronoi regions, noise and dependency graphs. These are the classics it did not cover. The first three are the ones to try first.
+
+| Algorithm | What it does in Vormir | Lesson |
+|---|---|---|
+| Markov chain | Weather where tomorrow depends on today, and villager names built letter by letter | 19, and the names quest |
+| Stable matching (Gale and Shapley) | Pairs villagers into couples from who likes whom, so no two would rather swap | 10 or 16 |
+| Goal planning | A villager who wants bread works backwards through the recipe table | 17 |
+| Priority queue (heap) | The job list sorted by urgency | 9 |
+| Assignment | Who takes which job so the total walking is smallest. Greedy first, then the optimal version | 9 or 14 |
+| Dijkstra | Paths where mud and forest cost more than road. It sits between BFS and A* | 11 |
+| Boids | Birds and herds that move as a flock from three simple rules | 11 |
+| Spatial grid | "Who is near me?" without checking every villager | 11 |
+| Minimum spanning tree | The cheapest road network that connects every settlement | 12 |
+| Cellular automaton | Fire spreading through forest and fields, tile to tile | 19 |
+| Edit distance | How different two words are | 22 |
+
+### Craft
+
+| Quest | Good time | What it adds |
+|---|---|---|
+| Type hints and a checker | Now | Mistakes such as a tuple where two numbers were expected are caught before anything runs |
+| Automatic tests on GitHub | Any time | Every push runs `pytest` and shows a green or red mark |
+| Claude Code as a reviewer | After Lesson 6 | Reading and judging others' code. Begin with a solid set of tests. Ask it to review one file, or to write tests that try to break your code, before you ever ask it to add a feature. Read every change before you accept it |
+| Property-based tests | Lesson 6 | The computer invents hundreds of odd worlds and checks that the rules always hold |
+| Profiling | Lesson 11 | Measure where the time goes before speeding anything up |
+
+### Art still to draw
+
+Checked against `assets/sprites/` on 1 January 2027. Nothing is missing for Lessons 5 and 6 except two small poses. The need bars and the highlight on a household's land are drawn in code and need no art.
+
+| Missing | Needed for | First needed in |
+|---|---|---|
+| A drinking pose and a fishing pose | Thirst and fishing | Lesson 6 |
+| Firewood as an item | Warmth in winter | Lesson 7 |
+| Planks as an item, a quarry marker and a woodcutter's hut | Building costs and places to work | Lesson 8 |
+| Fence corners and a gate | Fenced fields and pens. There is only a horizontal and a vertical piece | Lesson 11 |
+| Items for mushrooms, reeds or thatch, warm clothes and a water bucket | Gathered goods and warmth | Lessons 6 to 18 |
+| Crystal as an item | Trade from the caves | Lesson 20 |
+| Everything for the 3D globe | All current art is square 16-pixel tiles | Lesson 24 |
+
+Carrying poses with food, a log and a stone exist in the plain `villagers/` set, along with working poses with an axe, a hoe and a pickaxe. The regional outfits have none of these, but each regional role already holds its own tool, so the woodcutter has an axe and the stonecutter a pick.
 
 # Notebook
 

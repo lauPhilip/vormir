@@ -1,10 +1,21 @@
 # Vormir: architecture, feature map and roadmap
 
-As of 22 December 2026. Vormir is a self-running village simulation that grows into a world of many peoples on a globe. ROADMAP.md is the path, lesson by lesson. This document is the reference beside it: how the code is divided, which libraries to use, where files go, and every agreed feature with what it depends on and the lesson that delivers it.
+As of 1 January 2027. Vormir is a self-running village simulation that grows into a world of many peoples on a globe. ROADMAP.md is the path, lesson by lesson. This document is the reference beside it: how the code is divided, which libraries to use, where files go, and every agreed feature with what it depends on and the lesson that delivers it.
 
 ## Principles
 
-Four rules hold the design together. The engine never prints, draws or knows about a window or the web, which keeps it testable and lets the Pygame view be replaced by a browser globe later. The sim never computes which tiles are next to each other but asks the world, so a flat grid can become a wrapping map and then a sphere without touching the systems. Everything that happens becomes an event in a log, which gives the chronicle, save, replay and rewind from one mechanism. And nothing is scripted: stories appear when numbers cross thresholds, with every number kept in one tuning file and every run repeatable from one seed.
+Four rules hold the design together. The engine never prints, draws or knows about a window, which keeps it testable and lets a 3D globe view join the Pygame view later. The sim never computes which tiles are next to each other but asks the world, so a flat grid can become a wrapping map and then a sphere without touching the systems. Everything that happens becomes an event in a log, which gives the chronicle, save, replay and rewind from one mechanism. And nothing is scripted: stories appear when numbers cross thresholds, with every number kept in one tuning file and every run repeatable from one seed.
+
+Six more rules were added on 1 January 2027. ROADMAP.md lists them too, together with the mechanics that were left out on purpose.
+
+| Rule | What it means |
+|---|---|
+| A village you watch | A mechanic fits if the villagers do it by themselves, and does not fit if it needs someone to play |
+| A Python desktop app | Vormir stays in Python and on the desktop. There is no browser, server or JavaScript |
+| No language models inside Vormir | Every behaviour and every line of text comes from code and data written by hand. Methods trained on Vormir's own runs, such as Q-learning or a small neural net, are fine |
+| Unpredictable to watch, repeatable to run | All randomness goes through the one seeded source, so behaviour can be hard to guess and still be tested |
+| The map remembers what happened on it | Every action leaves a mark on the tiles: paths, stumps, poor soil, ruins, gravestones, burnt ground |
+| A resource earns its place | Only add a resource if someone needs it and it is scarce somewhere |
 
 ## Architecture
 
@@ -14,8 +25,7 @@ The code has two halves and a strict direction between them. Views send commands
 flowchart TB
   subgraph VIEWS["Views: everything that draws"]
     PG["Pygame view<br/>world, sprites, HUD, input"]
-    SRV["Web server<br/>FastAPI and WebSocket"]
-    GLOBE["Browser globe<br/>three.js hexagon sphere"]
+    GLOBE["Globe view<br/>Python 3D library, hexagon sphere"]
   end
   subgraph ENGINE["Engine: pure Python, never draws"]
     TICK["Tick loop"]
@@ -27,15 +37,14 @@ flowchart TB
   CFG["Config<br/>tuning, names, roles, regions, seed"]
   SAVE["Save, replay, chronicle"]
   PG -- commands --> TICK
-  SRV -- commands --> TICK
+  GLOBE -- commands --> TICK
   TICK --> SYS
   CFG --> SYS
   SYS --> WORLD
   SYS --> ENT
   SYS --> LOG
   LOG -- state and events --> PG
-  LOG -- state and events --> SRV
-  SRV --> GLOBE
+  LOG -- state and events --> GLOBE
   LOG --> SAVE
 ```
 
@@ -71,10 +80,12 @@ The stack stays small on purpose. Most of the sim needs only Python itself, and 
 | Engine split | sqlite3 (standard library) | Event log and saves | A single file database, already part of Python. |
 | World map | opensimplex or your own noise | Terrain and biomes | Writing value noise yourself is a good lesson. Use a library only if you want smoother terrain quickly. Check its current version when you get there. |
 | World map | numpy | Large tile arrays | Optional and only if plain lists become slow. Do not add it before you measure a problem. |
-| Web stage | FastAPI and uvicorn | Server around the engine | Serves world state and accepts commands. WebSocket support is built in. |
-| Web stage | three.js | The 3D hexagon globe | Runs in the browser, not in Python. Draws the sphere from tile data the server sends. |
+| Any time | mypy or pyright | Type hints checked before running | Optional. Catches mistakes such as a tuple where two numbers were expected. |
+| Lesson 6 | hypothesis | Property-based tests | Optional. Invents odd worlds and checks that the rules always hold. |
+| Learning quests | scikit-learn | Decision trees, k-means, simple classifiers | Optional, and only for the learning quests in the roadmap's menu. Q-learning needs no library. |
+| Globe stage | Panda3D, Ursina or raylib (pyray) | The 3D hexagon globe | A Python 3D library, so Vormir stays one desktop program. Pygame is 2D only, and Ursina is a simpler layer on top of Panda3D. Choose one and check its current version when you get there. |
 
-Only the pygame-ce status was checked today. For the others, look up the current version when you reach that stage.
+Only the pygame-ce status was checked, on 22 December 2026. For the others, look up the current version when you reach that stage.
 
 ## Folder structure
 
@@ -107,8 +118,10 @@ vormir/
     roles.json                roles, what they need, what unlocks them
     regions.json              biomes, their rules and cloth colours
     advancements.json         the five knowledge tracks
+    recipes.json              what is made from what, where, and with how much work
   assets/
     sprites/                  the unzipped sprite set
+    maps/                     starting maps drawn with letters
   engine/                     pure Python, never imports pygame
     engine.py                 the tick: runs systems in order
     world.py                  tiles, neighbours, wrapping
@@ -134,6 +147,7 @@ vormir/
       spreading.py            sickness, gossip, fire, mood
       noise.py  voronoi.py    world generation
       namegen.py              names for people and places
+      markov.py  edit_distance.py   weather, names, language
   view_pygame/                everything that draws
     app.py                    window and main loop
     camera.py  input.py
@@ -141,11 +155,10 @@ vormir/
     render_world.py  render_entities.py
     hud.py                    click panel, top bar, buttons
     family_tree.py  graphs.py
-  server/                     web stage
-    app.py                    FastAPI and WebSocket
-    protocol.py               messages between server and browser
-  web/                        web stage
-    index.html  globe.js  hexsphere.js
+  view_globe/                 globe stage, a second view
+    app.py                    3D window and main loop
+    hexsphere.py              the sphere of hexagon tiles
+    render_globe.py           draws tiles and entities on the sphere
   tools/
     replay.py  inspect_save.py
   tests/
@@ -157,7 +170,7 @@ The rule that matters is the boundary: nothing under engine may import pygame, a
 
 ## Feature map
 
-The map lists all 143 agreed features in 18 systems. Each row names what the feature depends on, the algorithm behind it where there is one, and the lesson that delivers it.
+The map lists all 167 agreed features in 18 systems. 24 of them were added on 1 January 2027 and sit at the end of their tables. Each row names what the feature depends on, the algorithm behind it where there is one, and the lesson that delivers it.
 
 ### World
 
@@ -173,6 +186,11 @@ The map lists all 143 agreed features in 18 systems. Each row names what the fea
 | Weather and disasters | Rain, snow, storms, drought, fire | Time | Spreading model | 19, 20 |
 | Ecology | Overuse of forest, game and fish has consequences | Regrowth | Predator and prey | 19, 20 |
 | Hexagon sphere | True globe drawn in 3D | Neighbours question | Subdivided icosahedron | 24 |
+| Tile kinds | Each tile is grass, soil, water or rock, and crops grow only on soil | Tile grid | Set lookup | 5 |
+| Places | The storehouse, a campfire and a home have positions that villagers walk to | Tile grid | - | 5 |
+| Map from a text file | A file of letters builds the starting world | Tile kinds | Parsing | Side quest |
+| Paths that wear in | Tiles walked over often become a path | Movement | Counters, thresholds | Side quest |
+| Event deck | A shuffled, seeded pile of events such as a storm, a blight, a trader or a good year | Seeded randomness | Shuffled deck | 7, 19 |
 
 ### Time
 
@@ -192,6 +210,11 @@ The map lists all 143 agreed features in 18 systems. Each row names what the fea
 | Carrying and stockpile | Goods are carried and stored | Harvesting | - | 4, 8, 11 |
 | Food chain | Wheat to flour to bread, milk to cheese | Cook, water mill | State machine | 14, 15 |
 | Spoilage | Raw food spoils, cooked and stored food keeps | Stockpile | Timers | 14, 15 |
+| Stock of goods | One store holds food, wood, stone and more, and has a size | Carrying and stockpile | Dictionary | 8 |
+| Tree planting | Villagers plant saplings when wood is short and trees are far away | Regrowth | Utility scoring | 8 |
+| Firewood and warmth | Burned wood is gone, and cold is a need in winter met by fire, a house or warm clothes | Seasons | Timers | 7 |
+| Wells and watering | A well lets a village away from the river drink, and watered soil grows crops faster | Stock of goods | - | 7, 8 |
+| Recipes as data | One table says what is made from what, where, and with how much work | Food chain | Data table, goal planning | 17 |
 
 ### Buildings
 
@@ -204,6 +227,8 @@ The map lists all 143 agreed features in 18 systems. Each row names what the fea
 | Barn-raising | Whole village speeds a big build | Bonds | - | 17, 18 |
 | Great works | Lighthouse, great hall, stone circle over a generation | Knowledge, surplus | - | 23 |
 | Ruins | Dead settlements leave ruins to scavenge | Settlements | - | 23 |
+| Fences | Built only around a crop field or an animal pen, they cost wood and stop animals | Build stages | Edge detection | 11 |
+| One at a time | A well, mill or anvil serves one villager at once, and the others wait or go elsewhere | Build stages | Resource locking | 9 |
 
 ### Villager
 
@@ -220,6 +245,8 @@ The map lists all 143 agreed features in 18 systems. Each row names what the fea
 | Leisure | Free time keeps mood up | Mood | Utility scoring | 17, 18 |
 | Ageing and death | Child, adult, elder, gravestone | Time | State machine | 10, 16 |
 | Sickness | Spreads among close neighbours, worse in winter | Needs | Spreading model | 17, 18 |
+| Personal limits | Each villager has his own hungry-at and tired-at numbers | Needs | - | 5, 6 |
+| Whims and mistakes | Seeded noise in choices and results makes behaviour hard to guess and still repeatable | Task chooser | Weighted choice | 6 |
 
 ### Family
 
@@ -234,6 +261,7 @@ The map lists all 143 agreed features in 18 systems. Each row names what the fea
 | Mourning | Friends and family lose mood after a death | Bonds | - | 10, 16 |
 | Family houses | Named bloodlines with crest, wealth and rivalries | Inheritance | Graph | 21, 22 |
 | Family trees | View ancestors and descendants | Children | Tree | 10, 16 |
+| Household land | A household claims its house and the land around it, more for a larger family, and nothing is drawn for it | Children, housing | Distance | 10 |
 
 ### Roles
 
@@ -262,6 +290,7 @@ The map lists all 143 agreed features in 18 systems. Each row names what the fea
 | Animals and products | Sheep, pigs, chickens, cows give wool, eggs, milk | Herder | Timers | 14, 15 |
 | Taming | Feeding a wild animal tames it | Animals | Counter | 14, 15 |
 | Caravans and sea routes | Regular trade becomes a named route | Trade between settlements | Pathfinding | 21, 22 |
+| Land sales and disputes | Land can be sold for coins, and claims that meet are judged by the assembly | Household land, coins | - | 15, 18 |
 
 ### Settlements
 
@@ -334,6 +363,10 @@ The map lists all 143 agreed features in 18 systems. Each row names what the fea
 | Spreading and loss | Advancements pass to allies and can be lost | Alliances, ruins | Spreading model | 23 |
 | Ages | Stone, bronze, iron by highest craft advancement | Five tracks | - | 23 |
 | Maps | Scout knowledge as an item to trade or copy | Fog, library | - | 19, 20 |
+| Personal knowledge | Each villager knows specific things, and knowledge dies with its last holder unless taught or written | Roles | Sets | 23 |
+| Teaching | One piece of knowledge passes from one villager to another and takes time | Personal knowledge | - | 23 |
+| Books | An object that holds one piece of knowledge, which can be stored, traded, burnt or found, and needs literacy and its language to read | Library, writing | - | 23 |
+| The scribe's chronicle | History is written by a villager who records only what he saw or was told | Chronicle | Template grammar | 23 |
 
 ### Interface
 
@@ -359,6 +392,10 @@ The map lists all 143 agreed features in 18 systems. Each row names what the fea
 | Writing | The learning track turns words into glyphs on rune stones and in the library | Knowledge tracks | - | 23 |
 | Names from the language | People and places are named from the settlement's own syllables | Shared vocabulary | Name generator | 21, 22 |
 | Dictionary view | See a settlement's words and how they changed | Shared vocabulary | - | 23 |
+| Sounds per region | Each region builds its words from its own small set of syllables | Invented words | Markov chain | 22 |
+| Drift | Each generation learns the words slightly wrong, so a language splits over time | Shared vocabulary | Random drift | 22 |
+| Language family tree | Which languages are related is worked out from the words alone | Dialects and loanwords | Edit distance, clustering | 22 |
+| Messages | Every exchange has a topic, a subject and a place, and language decides how much arrives | Understanding | - | 16, 22 |
 
 ### Nature
 
@@ -390,7 +427,7 @@ The map lists all 143 agreed features in 18 systems. Each row names what the fea
 | Tuning file | All numbers in one place | - | - | 6, 13 |
 | Save, replay, rewind | Rebuild any moment from the log | Event log | Event sourcing | 6, 13 |
 | Chronicle | Readable lines from events | Event log | Template grammar | 23 |
-| Incursions and arena | New domains appear, champions fight in leagues | Web stage | - | 24 |
+| Incursions and arena | New domains appear, champions fight in leagues | Globe stage | - | 24 |
 
 ## Lessons and systems
 
@@ -423,10 +460,10 @@ ROADMAP.md holds the lessons in full, with their tests and hints. The table show
 | 21 | Many peoples | Relation scoring, predator and prey | Relations, Threats, Family |
 | 22 | A language of their own | The naming game, set overlap | Language |
 | 23 | Knowledge and history | Dependency graphs, template grammar | Knowledge, Time, Interface |
-| 24 | The globe | Client and server, 3D geometry | World, Interface, Engine |
+| 24 | The globe | 3D geometry, a second view | World, Interface, Engine |
 
-Lessons 1 to 12 teach one farmer, then a village, then a living world. Lessons 13 to 23 can be reordered to follow your interest, as long as each feature's dependencies are met. Lesson 24 is the only one that leaves Pygame.
+Lessons 1 to 12 teach one farmer, then a village, then a living world. Lessons 13 to 23 can be reordered to follow your interest, as long as each feature's dependencies are met. Lesson 24 is the only one that adds a second view beside Pygame, and it stays a Python desktop program.
 
 ## Art
 
-The sprite set covers every feature above except the 3D globe: tiles for all biomes, caves, rivers and ground states, sky and weather overlays, buildings with build stages, animals, items, props, interface pieces, and villagers in 26 roles and nine region colours with a recolour template. Its own README lists every file.
+The sprite set covers every feature above except the 3D globe: tiles for all biomes, caves, rivers and ground states, sky and weather overlays, buildings with build stages, animals, items, props, interface pieces, and villagers in 26 roles and nine region colours with a recolour template. Its own README lists every file. A check on 1 January 2027 against the updated roadmap found a short list still to draw: a drinking and a fishing pose, firewood and planks as items, a quarry marker and a woodcutter's hut, fence corners and a gate, and items for mushrooms, thatch, warm clothes, a water bucket and crystal. ROADMAP.md has the list with the lesson that first needs each one.

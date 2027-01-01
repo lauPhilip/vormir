@@ -1,6 +1,6 @@
 {
   "title": "Vormir: architecture, feature map and roadmap",
-  "as_of": "2026-12-22",
+  "as_of": "2027-01-01",
   "libraries": [
     {
       "when": "Now",
@@ -45,16 +45,28 @@
       "notes": "Optional and only if plain lists become slow. Do not add it before you measure a problem."
     },
     {
-      "when": "Web stage",
-      "library": "FastAPI and uvicorn",
-      "used_for": "Server around the engine",
-      "notes": "Serves world state and accepts commands. WebSocket support is built in."
+      "when": "Any time",
+      "library": "mypy or pyright",
+      "used_for": "Type hints checked before running",
+      "notes": "Optional. Catches mistakes such as a tuple where two numbers were expected."
     },
     {
-      "when": "Web stage",
-      "library": "three.js",
+      "when": "Lesson 6",
+      "library": "hypothesis",
+      "used_for": "Property-based tests",
+      "notes": "Optional. Invents odd worlds and checks that the rules always hold."
+    },
+    {
+      "when": "Learning quests",
+      "library": "scikit-learn",
+      "used_for": "Decision trees, k-means, simple classifiers",
+      "notes": "Optional, and only for the learning quests in the roadmap's menu. Q-learning needs no library."
+    },
+    {
+      "when": "Globe stage",
+      "library": "Panda3D, Ursina or raylib (pyray)",
       "used_for": "The 3D hexagon globe",
-      "notes": "Runs in the browser, not in Python. Draws the sphere from tile data the server sends."
+      "notes": "A Python 3D library, so Vormir stays one desktop program. Pygame is 2D only, and Ursina is a simpler layer on top of Panda3D. Choose one and check its current version when you get there."
     }
   ],
   "tick_order": [
@@ -133,8 +145,10 @@
     "    roles.json                roles, what they need, what unlocks them",
     "    regions.json              biomes, their rules and cloth colours",
     "    advancements.json         the five knowledge tracks",
+    "    recipes.json              what is made from what, where, and with how much work",
     "  assets/",
     "    sprites/                  the unzipped sprite set",
+    "    maps/                     starting maps drawn with letters",
     "  engine/                     pure Python, never imports pygame",
     "    engine.py                 the tick: runs systems in order",
     "    world.py                  tiles, neighbours, wrapping",
@@ -160,6 +174,7 @@
     "      spreading.py            sickness, gossip, fire, mood",
     "      noise.py  voronoi.py    world generation",
     "      namegen.py              names for people and places",
+    "      markov.py  edit_distance.py   weather, names, language",
     "  view_pygame/                everything that draws",
     "    app.py                    window and main loop",
     "    camera.py  input.py",
@@ -167,11 +182,10 @@
     "    render_world.py  render_entities.py",
     "    hud.py                    click panel, top bar, buttons",
     "    family_tree.py  graphs.py",
-    "  server/                     web stage",
-    "    app.py                    FastAPI and WebSocket",
-    "    protocol.py               messages between server and browser",
-    "  web/                        web stage",
-    "    index.html  globe.js  hexsphere.js",
+    "  view_globe/                 globe stage, a second view",
+    "    app.py                    3D window and main loop",
+    "    hexsphere.py              the sphere of hexagon tiles",
+    "    render_globe.py           draws tiles and entities on the sphere",
     "  tools/",
     "    replay.py  inspect_save.py",
     "  tests/",
@@ -260,6 +274,46 @@
       "lesson": "24"
     },
     {
+      "system": "World",
+      "feature": "Tile kinds",
+      "what": "Each tile is grass, soil, water or rock, and crops grow only on soil",
+      "depends_on": "Tile grid",
+      "algorithm": "Set lookup",
+      "lesson": "5"
+    },
+    {
+      "system": "World",
+      "feature": "Places",
+      "what": "The storehouse, a campfire and a home have positions that villagers walk to",
+      "depends_on": "Tile grid",
+      "algorithm": "-",
+      "lesson": "5"
+    },
+    {
+      "system": "World",
+      "feature": "Map from a text file",
+      "what": "A file of letters builds the starting world",
+      "depends_on": "Tile kinds",
+      "algorithm": "Parsing",
+      "lesson": "Side quest"
+    },
+    {
+      "system": "World",
+      "feature": "Paths that wear in",
+      "what": "Tiles walked over often become a path",
+      "depends_on": "Movement",
+      "algorithm": "Counters, thresholds",
+      "lesson": "Side quest"
+    },
+    {
+      "system": "World",
+      "feature": "Event deck",
+      "what": "A shuffled, seeded pile of events such as a storm, a blight, a trader or a good year",
+      "depends_on": "Seeded randomness",
+      "algorithm": "Shuffled deck",
+      "lesson": "7, 19"
+    },
+    {
       "system": "Time",
       "feature": "Day and night",
       "what": "Night triggers sleep",
@@ -332,6 +386,46 @@
       "lesson": "14, 15"
     },
     {
+      "system": "Resources",
+      "feature": "Stock of goods",
+      "what": "One store holds food, wood, stone and more, and has a size",
+      "depends_on": "Carrying and stockpile",
+      "algorithm": "Dictionary",
+      "lesson": "8"
+    },
+    {
+      "system": "Resources",
+      "feature": "Tree planting",
+      "what": "Villagers plant saplings when wood is short and trees are far away",
+      "depends_on": "Regrowth",
+      "algorithm": "Utility scoring",
+      "lesson": "8"
+    },
+    {
+      "system": "Resources",
+      "feature": "Firewood and warmth",
+      "what": "Burned wood is gone, and cold is a need in winter met by fire, a house or warm clothes",
+      "depends_on": "Seasons",
+      "algorithm": "Timers",
+      "lesson": "7"
+    },
+    {
+      "system": "Resources",
+      "feature": "Wells and watering",
+      "what": "A well lets a village away from the river drink, and watered soil grows crops faster",
+      "depends_on": "Stock of goods",
+      "algorithm": "-",
+      "lesson": "7, 8"
+    },
+    {
+      "system": "Resources",
+      "feature": "Recipes as data",
+      "what": "One table says what is made from what, where, and with how much work",
+      "depends_on": "Food chain",
+      "algorithm": "Data table, goal planning",
+      "lesson": "17"
+    },
+    {
       "system": "Buildings",
       "feature": "Build stages",
       "what": "Foundation, frame, finished as materials arrive",
@@ -386,6 +480,22 @@
       "depends_on": "Settlements",
       "algorithm": "-",
       "lesson": "23"
+    },
+    {
+      "system": "Buildings",
+      "feature": "Fences",
+      "what": "Built only around a crop field or an animal pen, they cost wood and stop animals",
+      "depends_on": "Build stages",
+      "algorithm": "Edge detection",
+      "lesson": "11"
+    },
+    {
+      "system": "Buildings",
+      "feature": "One at a time",
+      "what": "A well, mill or anvil serves one villager at once, and the others wait or go elsewhere",
+      "depends_on": "Build stages",
+      "algorithm": "Resource locking",
+      "lesson": "9"
     },
     {
       "system": "Villager",
@@ -476,6 +586,22 @@
       "lesson": "17, 18"
     },
     {
+      "system": "Villager",
+      "feature": "Personal limits",
+      "what": "Each villager has his own hungry-at and tired-at numbers",
+      "depends_on": "Needs",
+      "algorithm": "-",
+      "lesson": "5, 6"
+    },
+    {
+      "system": "Villager",
+      "feature": "Whims and mistakes",
+      "what": "Seeded noise in choices and results makes behaviour hard to guess and still repeatable",
+      "depends_on": "Task chooser",
+      "algorithm": "Weighted choice",
+      "lesson": "6"
+    },
+    {
       "system": "Family",
       "feature": "Bonds",
       "what": "Liking score per pair of villagers",
@@ -546,6 +672,14 @@
       "depends_on": "Children",
       "algorithm": "Tree",
       "lesson": "10, 16"
+    },
+    {
+      "system": "Family",
+      "feature": "Household land",
+      "what": "A household claims its house and the land around it, more for a larger family, and nothing is drawn for it",
+      "depends_on": "Children, housing",
+      "algorithm": "Distance",
+      "lesson": "10"
     },
     {
       "system": "Roles",
@@ -690,6 +824,14 @@
       "depends_on": "Trade between settlements",
       "algorithm": "Pathfinding",
       "lesson": "21, 22"
+    },
+    {
+      "system": "Economy",
+      "feature": "Land sales and disputes",
+      "what": "Land can be sold for coins, and claims that meet are judged by the assembly",
+      "depends_on": "Household land, coins",
+      "algorithm": "-",
+      "lesson": "15, 18"
     },
     {
       "system": "Settlements",
@@ -1028,6 +1170,38 @@
       "lesson": "19, 20"
     },
     {
+      "system": "Knowledge",
+      "feature": "Personal knowledge",
+      "what": "Each villager knows specific things, and knowledge dies with its last holder unless taught or written",
+      "depends_on": "Roles",
+      "algorithm": "Sets",
+      "lesson": "23"
+    },
+    {
+      "system": "Knowledge",
+      "feature": "Teaching",
+      "what": "One piece of knowledge passes from one villager to another and takes time",
+      "depends_on": "Personal knowledge",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Knowledge",
+      "feature": "Books",
+      "what": "An object that holds one piece of knowledge, which can be stored, traded, burnt or found, and needs literacy and its language to read",
+      "depends_on": "Library, writing",
+      "algorithm": "-",
+      "lesson": "23"
+    },
+    {
+      "system": "Knowledge",
+      "feature": "The scribe's chronicle",
+      "what": "History is written by a villager who records only what he saw or was told",
+      "depends_on": "Chronicle",
+      "algorithm": "Template grammar",
+      "lesson": "23"
+    },
+    {
       "system": "Interface",
       "feature": "Click panel",
       "what": "Name, task, bars, traits, partner, coins",
@@ -1146,6 +1320,38 @@
       "depends_on": "Shared vocabulary",
       "algorithm": "-",
       "lesson": "23"
+    },
+    {
+      "system": "Language",
+      "feature": "Sounds per region",
+      "what": "Each region builds its words from its own small set of syllables",
+      "depends_on": "Invented words",
+      "algorithm": "Markov chain",
+      "lesson": "22"
+    },
+    {
+      "system": "Language",
+      "feature": "Drift",
+      "what": "Each generation learns the words slightly wrong, so a language splits over time",
+      "depends_on": "Shared vocabulary",
+      "algorithm": "Random drift",
+      "lesson": "22"
+    },
+    {
+      "system": "Language",
+      "feature": "Language family tree",
+      "what": "Which languages are related is worked out from the words alone",
+      "depends_on": "Dialects and loanwords",
+      "algorithm": "Edit distance, clustering",
+      "lesson": "22"
+    },
+    {
+      "system": "Language",
+      "feature": "Messages",
+      "what": "Every exchange has a topic, a subject and a place, and language decides how much arrives",
+      "depends_on": "Understanding",
+      "algorithm": "-",
+      "lesson": "16, 22"
     },
     {
       "system": "Nature",
@@ -1319,13 +1525,13 @@
       "system": "Engine",
       "feature": "Incursions and arena",
       "what": "New domains appear, champions fight in leagues",
-      "depends_on": "Web stage",
+      "depends_on": "Globe stage",
       "algorithm": "-",
       "lesson": "24"
     }
   ],
   "diagrams": {
-    "architecture_mermaid": "flowchart TB\n  subgraph VIEWS[\"Views: everything that draws\"]\n    PG[\"Pygame view<br/>world, sprites, HUD, input\"]\n    SRV[\"Web server<br/>FastAPI and WebSocket\"]\n    GLOBE[\"Browser globe<br/>three.js hexagon sphere\"]\n  end\n  subgraph ENGINE[\"Engine: pure Python, never draws\"]\n    TICK[\"Tick loop\"]\n    SYS[\"Systems, run in a fixed order\"]\n    WORLD[\"World<br/>tiles and neighbours\"]\n    ENT[\"Entities<br/>villagers, animals, buildings, settlements\"]\n    LOG[\"Event log\"]\n  end\n  CFG[\"Config<br/>tuning, names, roles, regions, seed\"]\n  SAVE[\"Save, replay, chronicle\"]\n  PG -- commands --> TICK\n  SRV -- commands --> TICK\n  TICK --> SYS\n  CFG --> SYS\n  SYS --> WORLD\n  SYS --> ENT\n  SYS --> LOG\n  LOG -- state and events --> PG\n  LOG -- state and events --> SRV\n  SRV --> GLOBE\n  LOG --> SAVE"
+    "architecture_mermaid": "flowchart TB\n  subgraph VIEWS[\"Views: everything that draws\"]\n    PG[\"Pygame view<br/>world, sprites, HUD, input\"]\n    GLOBE[\"Globe view<br/>Python 3D library, hexagon sphere\"]\n  end\n  subgraph ENGINE[\"Engine: pure Python, never draws\"]\n    TICK[\"Tick loop\"]\n    SYS[\"Systems, run in a fixed order\"]\n    WORLD[\"World<br/>tiles and neighbours\"]\n    ENT[\"Entities<br/>villagers, animals, buildings, settlements\"]\n    LOG[\"Event log\"]\n  end\n  CFG[\"Config<br/>tuning, names, roles, regions, seed\"]\n  SAVE[\"Save, replay, chronicle\"]\n  PG -- commands --> TICK\n  GLOBE -- commands --> TICK\n  TICK --> SYS\n  CFG --> SYS\n  SYS --> WORLD\n  SYS --> ENT\n  SYS --> LOG\n  LOG -- state and events --> PG\n  LOG -- state and events --> GLOBE\n  LOG --> SAVE"
   },
   "lessons": [
     {
@@ -1481,7 +1687,7 @@
     {
       "lesson": "24",
       "you_build": "The globe",
-      "you_learn": "Client and server, 3D geometry",
+      "you_learn": "3D geometry, a second view",
       "systems": "World, Interface, Engine"
     }
   ],
