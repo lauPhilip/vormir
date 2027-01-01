@@ -280,7 +280,7 @@ def test_rested_farmer_plants_when_nothing_is_ripe():
 | Step | What | Also in this step |
 |---|---|---|
 | 6a | The farmer can eat. Hunger goes down by one meal and never below 0 | Neither need ever goes above 100 |
-| 6b | The world asks `choose_action` when he has no task, and `"eat"` takes food from the store | The store is a place: a storehouse tile he walks to, with an eat task that has a target like harvest. He starts at a home tile and not in the corner. Print one line per tick saying what he chose |
+| 6b | The world asks `choose_action` when he has no task, and `"eat"` takes food from the store | The store is a place: a storehouse tile he walks to, with an eat task that has a target like harvest. He starts at a home tile and not in the corner. The farmer remembers the word he chose, so the window can print one line per tick and later pick the right sprite. The world itself never prints |
 | 6c | `"sleep"` is a task, and sleep takes time | A finished task does what its `kind` says, so only a harvest task harvests. Tiredness must not rise while he sleeps. Then show the eat and sleep sprites, a `zzz` bubble and the food count in the window |
 | 6d | `"harvest"` is started by the choice and not automatically | Some older world tests will go red. For each one, decide whether the test or the code is out of date |
 | 6e | The world knows what each tile is: grass, soil, water or rock. `plant` works only on soil and only on the map, and he plants on the nearest free soil | Planting costs 1 food as seed, so eating and planting compete. When there is no free soil he needs a word for nothing to do, such as `"wander"`. A set fits well for the soil tiles |

@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from crops import Wheat
 from farmer import Farmer
 from tasks import Task
+from decisions import choose_action
 
 def distance(a,b):
     across = abs(a[0]-b[0]) 
@@ -10,6 +11,8 @@ def distance(a,b):
 
 def starting_farmer():
     return Farmer(0,0)
+
+COST_OF_MEAL = 1
 
 @dataclass
 class World:
@@ -26,6 +29,11 @@ class World:
         for crop in self.crops.values():
             crop.tick()
         self.farmer.tick()
+        if self.farmer.task is None:
+            action = choose_action(self.farmer, self)
+            if action == "eat":
+                self.food -= COST_OF_MEAL
+                self.farmer.eat()
         target = self.nearest_ripe_wheat(self.farmer.x, self.farmer.y)
         if self.farmer.task is None and target is not None:
             self.farmer.task = Task(kind="harvest", target=target,work_left=2)
