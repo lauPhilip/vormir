@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from tasks import Task
 
+MEAL = 30
+
 @dataclass
 class Farmer:
     x: int
@@ -22,3 +24,9 @@ class Farmer:
     def tick(self):
         self.hunger += 5
         self.tiredness += 5
+    
+    def eat(self):
+        self.hunger -= MEAL
+        if 0 > self.hunger:
+            self.hunger = 0
+            
