@@ -778,19 +778,20 @@ The roadmap already teaches BFS and A*, flood fill, connected components, Vorono
 | Property-based tests | Lesson 6 | The computer invents hundreds of odd worlds and checks that the rules always hold |
 | Profiling | Lesson 11 | Measure where the time goes before speeding anything up |
 
-### Art still to draw
+### Art
 
-Checked against `assets/sprites/` on 1 January 2027. Nothing is missing for Lessons 5 and 6 except two small poses. The need bars and the highlight on a household's land are drawn in code and need no art.
+The sprite folder was checked against this roadmap on 1 January 2027, and the missing pieces were drawn the same day by `assets/generate_sprites_2027_01.py`. The sprite README lists every file.
 
-| Missing | Needed for | First needed in |
+| Drawn in January 2027 | Needed for | First needed in |
 |---|---|---|
-| A drinking pose and a fishing pose | Thirst and fishing | Lesson 6 |
-| Firewood as an item | Warmth in winter | Lesson 7 |
-| Planks as an item, a quarry marker and a woodcutter's hut | Building costs and places to work | Lesson 8 |
-| Fence corners and a gate | Fenced fields and pens. There is only a horizontal and a vertical piece | Lesson 11 |
-| Items for mushrooms, reeds or thatch, warm clothes and a water bucket | Gathered goods and warmth | Lessons 6 to 18 |
-| Crystal as an item | Trade from the caves | Lesson 20 |
-| Everything for the 3D globe | All current art is square 16-pixel tiles | Lesson 24 |
+| A drinking sprite for every villager, ending in `_drink`, and `villager_male_fish` and `villager_female_fish` | Thirst and fishing | Lesson 6 |
+| `item_firewood` | Warmth in winter | Lesson 7 |
+| `item_planks`, `quarry` and `woodcutter_hut` with its building stages | Building costs and places to work | Lesson 8 |
+| Four fence corners, `fence_gate` and `fence_gate_vertical` | Fenced fields and pens | Lesson 11 |
+| `item_mushroom`, `item_thatch`, `item_clothes` and `item_bucket` | Gathered goods and warmth | Lessons 6 to 18 |
+| `item_crystal` | Trade from the caves | Lesson 20 |
+
+Only the 3D globe in Lesson 24 still has no art, because all current sprites are square 16-pixel tiles. The need bars and the highlight on a household's land are drawn in code and need no art.
 
 Carrying poses with food, a log and a stone exist in the plain `villagers/` set, along with working poses with an axe, a hoe and a pickaxe. The regional outfits have none of these, but each regional role already holds its own tool, so the woodcutter has an axe and the stonecutter a pick.
 

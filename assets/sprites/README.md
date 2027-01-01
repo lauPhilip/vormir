@@ -133,7 +133,7 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | wheat_stage2.png | 16 x 16 |
 | wheat_stage3.png | 16 x 16 |
 
-## items (31)
+## items (38)
 
 | File | Size |
 |---|---|
@@ -141,11 +141,15 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | item_book.png | 16 x 16 |
 | item_bow.png | 16 x 16 |
 | item_bread.png | 16 x 16 |
+| item_bucket.png | 16 x 16 |
 | item_carving.png | 16 x 16 |
 | item_cheese.png | 16 x 16 |
 | item_cloth.png | 16 x 16 |
+| item_clothes.png | 16 x 16 |
 | item_coins.png | 16 x 16 |
+| item_crystal.png | 16 x 16 |
 | item_egg.png | 16 x 16 |
+| item_firewood.png | 16 x 16 |
 | item_fish.png | 16 x 16 |
 | item_flour.png | 16 x 16 |
 | item_food.png | 16 x 16 |
@@ -160,12 +164,15 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | item_meal.png | 16 x 16 |
 | item_meat.png | 16 x 16 |
 | item_milk.png | 16 x 16 |
+| item_mushroom.png | 16 x 16 |
 | item_ore.png | 16 x 16 |
+| item_planks.png | 16 x 16 |
 | item_scroll.png | 16 x 16 |
 | item_shellfish.png | 16 x 16 |
 | item_shield.png | 16 x 16 |
 | item_stone.png | 16 x 16 |
 | item_sword.png | 16 x 16 |
+| item_thatch.png | 16 x 16 |
 | item_wheat.png | 16 x 16 |
 | item_wool.png | 16 x 16 |
 
@@ -177,7 +184,7 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | tool_hoe.png | 16 x 16 |
 | tool_pickaxe.png | 16 x 16 |
 
-## props (28)
+## props (35)
 
 | File | Size |
 |---|---|
@@ -193,6 +200,12 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | cooking_pot.png | 16 x 16 |
 | cradle.png | 16 x 16 |
 | fence.png | 16 x 16 |
+| fence_corner_ne.png | 16 x 16 |
+| fence_corner_nw.png | 16 x 16 |
+| fence_corner_se.png | 16 x 16 |
+| fence_corner_sw.png | 16 x 16 |
+| fence_gate.png | 16 x 16 |
+| fence_gate_vertical.png | 16 x 16 |
 | fence_vertical.png | 16 x 16 |
 | fire_a.png | 16 x 16 |
 | fire_b.png | 16 x 16 |
@@ -200,6 +213,7 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | guild_sign.png | 16 x 16 |
 | palisade.png | 16 x 16 |
 | plough.png | 16 x 16 |
+| quarry.png | 16 x 16 |
 | rune_stone.png | 16 x 24 |
 | table.png | 16 x 16 |
 | torch_a.png | 16 x 16 |
@@ -210,7 +224,7 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | well.png | 16 x 16 |
 | wheelbarrow.png | 16 x 16 |
 
-## buildings (44)
+## buildings (47)
 
 | File | Size |
 |---|---|
@@ -255,6 +269,9 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | water_mill.png | 48 x 48 |
 | windmill_a.png | 32 x 48 |
 | windmill_b.png | 32 x 48 |
+| woodcutter_hut.png | 32 x 32 |
+| woodcutter_hut_foundation.png | 32 x 32 |
+| woodcutter_hut_frame.png | 32 x 32 |
 | workshop.png | 48 x 48 |
 | workshop_foundation.png | 48 x 48 |
 | workshop_frame.png | 48 x 48 |
@@ -301,13 +318,14 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | wolf.png | 16 x 16 |
 | wolf_left.png | 16 x 16 |
 
-## villagers (124)
+## villagers (134)
 
 | File | Size |
 |---|---|
 | villager_child_b_down_idle.png | 16 x 16 |
 | villager_child_b_down_walk_a.png | 16 x 16 |
 | villager_child_b_down_walk_b.png | 16 x 16 |
+| villager_child_b_drink.png | 16 x 16 |
 | villager_child_b_eat.png | 16 x 16 |
 | villager_child_b_left_idle.png | 16 x 16 |
 | villager_child_b_left_walk_a.png | 16 x 16 |
@@ -322,6 +340,7 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | villager_child_down_idle.png | 16 x 16 |
 | villager_child_down_walk_a.png | 16 x 16 |
 | villager_child_down_walk_b.png | 16 x 16 |
+| villager_child_drink.png | 16 x 16 |
 | villager_child_eat.png | 16 x 16 |
 | villager_child_left_idle.png | 16 x 16 |
 | villager_child_left_walk_a.png | 16 x 16 |
@@ -336,6 +355,7 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | villager_elder_female_down_idle.png | 16 x 20 |
 | villager_elder_female_down_walk_a.png | 16 x 20 |
 | villager_elder_female_down_walk_b.png | 16 x 20 |
+| villager_elder_female_drink.png | 16 x 20 |
 | villager_elder_female_eat.png | 16 x 20 |
 | villager_elder_female_left_idle.png | 16 x 20 |
 | villager_elder_female_left_walk_a.png | 16 x 20 |
@@ -350,6 +370,7 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | villager_elder_male_down_idle.png | 16 x 20 |
 | villager_elder_male_down_walk_a.png | 16 x 20 |
 | villager_elder_male_down_walk_b.png | 16 x 20 |
+| villager_elder_male_drink.png | 16 x 20 |
 | villager_elder_male_eat.png | 16 x 20 |
 | villager_elder_male_left_idle.png | 16 x 20 |
 | villager_elder_male_left_walk_a.png | 16 x 20 |
@@ -364,6 +385,7 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | villager_female_b_down_idle.png | 16 x 20 |
 | villager_female_b_down_walk_a.png | 16 x 20 |
 | villager_female_b_down_walk_b.png | 16 x 20 |
+| villager_female_b_drink.png | 16 x 20 |
 | villager_female_b_eat.png | 16 x 20 |
 | villager_female_b_left_idle.png | 16 x 20 |
 | villager_female_b_left_walk_a.png | 16 x 20 |
@@ -381,7 +403,9 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | villager_female_down_idle.png | 16 x 20 |
 | villager_female_down_walk_a.png | 16 x 20 |
 | villager_female_down_walk_b.png | 16 x 20 |
+| villager_female_drink.png | 16 x 20 |
 | villager_female_eat.png | 16 x 20 |
+| villager_female_fish.png | 24 x 24 |
 | villager_female_left_idle.png | 16 x 20 |
 | villager_female_left_walk_a.png | 16 x 20 |
 | villager_female_left_walk_b.png | 16 x 20 |
@@ -398,6 +422,7 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | villager_male_b_down_idle.png | 16 x 20 |
 | villager_male_b_down_walk_a.png | 16 x 20 |
 | villager_male_b_down_walk_b.png | 16 x 20 |
+| villager_male_b_drink.png | 16 x 20 |
 | villager_male_b_eat.png | 16 x 20 |
 | villager_male_b_left_idle.png | 16 x 20 |
 | villager_male_b_left_walk_a.png | 16 x 20 |
@@ -415,7 +440,9 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 | villager_male_down_idle.png | 16 x 20 |
 | villager_male_down_walk_a.png | 16 x 20 |
 | villager_male_down_walk_b.png | 16 x 20 |
+| villager_male_drink.png | 16 x 20 |
 | villager_male_eat.png | 16 x 20 |
+| villager_male_fish.png | 24 x 24 |
 | villager_male_left_idle.png | 16 x 20 |
 | villager_male_left_walk_a.png | 16 x 20 |
 | villager_male_left_walk_b.png | 16 x 20 |
@@ -522,9 +549,9 @@ Villager files follow `villager_<who>_<direction>_<frame>.png`, with directions 
 
 ## villagers_by_region
 
-7280 sprites in seven folders: forest, coast, tundra, steppe, marsh, mountain, cave, barbarian, outlaw, template.
+7800 sprites in ten folders: forest, coast, tundra, steppe, marsh, mountain, cave, barbarian, outlaw, template.
 
-File pattern: `villager_<region>_<role>_<m or f>_<direction>_<frame>.png`, plus `_sleep` and `_eat`. Size 20 x 20 (children 20 x 16).
+File pattern: `villager_<region>_<role>_<m or f>_<direction>_<frame>.png`, plus `_sleep`, `_eat` and `_drink`. Size 20 x 20 (children 20 x 16).
 
 The role decides the outfit shape and the held item. The region decides the cloth colour.
 When a villager joins another region, load the same file name from that region's folder.
@@ -545,3 +572,15 @@ Roles: farmer, woodcutter, builder, hunter, fisher, stonecutter, blacksmith, tra
 | template | #ff00ff | #00ffff |
 
 The `template` folder uses pure key colours (cloth #ff00ff, light #ff80ff, dark #c000c0, trim #00ffff) so you can recolour in code for any new region instead of loading a folder.
+
+## Added in January 2027
+
+These were drawn by `assets/generate_sprites_2027_01.py`, which needs Pillow. Each sprite in it is a small grid of letters, where every letter is a colour, so a sprite can be changed by editing its rows and running the script again from the repo root.
+
+| What | Files |
+|---|---|
+| Items | `item_firewood`, `item_planks`, `item_mushroom`, `item_thatch`, `item_clothes`, `item_bucket`, `item_crystal` |
+| Fence pieces | `fence_corner_ne`, `fence_corner_nw`, `fence_corner_se`, `fence_corner_sw`, `fence_gate`, `fence_gate_vertical`. A corner is named after the two directions the fence continues in |
+| Places to work | `quarry` in props, and `woodcutter_hut` in buildings with its foundation and frame |
+| Drinking | `_drink` for every villager that has `_eat`, in the plain set and in every region. The villager holds a bucket of water where the eating sprite holds a basket of food |
+| Fishing | `villager_male_fish` and `villager_female_fish` in the plain set, 24 x 24. In the regional sets the fisher already holds a rod |
