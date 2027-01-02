@@ -1,5 +1,6 @@
 from world import World, distance
 
+SLEEP_TIME = 5
 
 def test_new_world_has_no_crops():
     world = World(width=4, height=3)
@@ -121,3 +122,11 @@ def test_tired_farmer_gets_a_sleep_task():
     world.tick()
     assert world.farmer.task.kind == "sleep"
     assert world.farmer.task.target == (0,0)
+    
+def test_farmer_wakes_up_fresh_after_sleeping():
+    world = World(width=10, height=10)
+    world.farmer.tiredness = 90
+    for _ in range(SLEEP_TIME):           
+        world.tick()
+    assert world.farmer.tiredness == 0                  
+    assert world.farmer.task is None        

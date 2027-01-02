@@ -46,7 +46,10 @@ class World:
             if task.target == (self.farmer.x, self.farmer.y):
                 task.work()
                 if task.is_done:
-                    self.harvest(task.target[0],task.target[1])
+                    if task.kind == "harvest":
+                        self.harvest(task.target[0],task.target[1])
+                    if task.kind == "sleep":
+                        self.farmer.rest()
                     self.farmer.task = None
                     
             else:    
