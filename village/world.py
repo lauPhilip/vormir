@@ -31,6 +31,7 @@ class World:
         self.farmer.tick()
         if self.farmer.task is None:
             action = choose_action(self.farmer, self)
+            self.farmer.action = action
             if action == "eat":
                 self.food -= COST_OF_MEAL
                 self.farmer.eat()

@@ -11,6 +11,7 @@ class Farmer:
     task: Task = None
     hunger: int = 0
     tiredness: int = 0
+    action: str = ""
     
     def step_towards(self, target_x, target_y):
         if target_x > self.x:

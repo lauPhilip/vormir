@@ -108,3 +108,9 @@ def test_hungry_farmer_eats_from_the_store():
     world.tick()
     assert world.food == 4
     assert world.farmer.hunger == 65
+    
+def test_farmer_remembers_what_he_chose():
+    world = World(width=10, height=10, food=5)
+    world.farmer.hunger = 90
+    world.tick()
+    assert world.farmer.action == "eat"    
