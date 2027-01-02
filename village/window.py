@@ -21,6 +21,7 @@ def load_sprites():
             "up": load_sprite(FARMER_PATH + "up_idle.png"),
             "left": load_sprite(FARMER_PATH + "left_idle.png"),
             "right": load_sprite(FARMER_PATH + "right_idle.png"),
+            "sleep": load_sprite(FARMER_PATH + "sleep.png")
         },
         "item_wheat": load_sprite(SPRITES + "items/item_wheat.png"),
     }
@@ -33,6 +34,8 @@ def load_sprite(path):
 
 def draw_farmer(screen, farmer, sprite):
     picture = sprite["farmer"]["down"]
+    if farmer.task is not None and farmer.task.kind == "sleep":
+        picture = sprite["farmer"]["sleep"]
     extra_width = picture.get_width() - TILE
     extra_height = picture.get_height() - TILE
     left = farmer.x * TILE - extra_width // 2
