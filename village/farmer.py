@@ -36,3 +36,5 @@ class Farmer:
         if 0 > self.hunger:
             self.hunger = 0
             
+    def rest(self):
+        self.tiredness = 0

@@ -73,6 +73,7 @@ def main():
         waited += clock.tick(60)    # milliseconds since the last frame
         if waited >= 1000:          # once a second, a day passes
             world.tick()
+            print("action:",world.farmer.action, " " + "food store:", world.food)
             waited = 0
 
         screen.fill((40, 54, 24))

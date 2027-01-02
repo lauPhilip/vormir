@@ -54,3 +54,8 @@ def test_needs_never_go_above_100():
     farmer.tick()
     assert farmer.tiredness == 100
     assert farmer.hunger == 100
+    
+def test_resting_makes_the_farmer_fresh_again():
+    farmer = Farmer(x=0,y=0, tiredness=90)
+    farmer.rest()
+    assert farmer.tiredness == 0
