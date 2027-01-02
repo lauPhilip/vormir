@@ -1,6 +1,6 @@
 {
   "title": "Vormir: architecture, feature map and roadmap",
-  "as_of": "2027-01-01",
+  "as_of": "2027-01-02",
   "libraries": [
     {
       "when": "Now",
@@ -424,6 +424,14 @@
       "depends_on": "Food chain",
       "algorithm": "Data table, goal planning",
       "lesson": "17"
+    },
+    {
+      "system": "Resources",
+      "feature": "Crop calendar",
+      "what": "Each crop has its own months for sowing and harvest, read from one table, so harvests spread over the year",
+      "depends_on": "Seasons",
+      "algorithm": "Data table",
+      "lesson": "7"
     },
     {
       "system": "Buildings",

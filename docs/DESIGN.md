@@ -1,6 +1,6 @@
 # Vormir: architecture, feature map and roadmap
 
-As of 1 January 2027. Vormir is a self-running village simulation that grows into a world of many peoples on a globe. ROADMAP.md is the path, lesson by lesson. This document is the reference beside it: how the code is divided, which libraries to use, where files go, and every agreed feature with what it depends on and the lesson that delivers it.
+As of 2 January 2027. Vormir is a self-running village simulation that grows into a world of many peoples on a globe. ROADMAP.md is the path, lesson by lesson. This document is the reference beside it: how the code is divided, which libraries to use, where files go, and every agreed feature with what it depends on and the lesson that delivers it.
 
 ## Principles
 
@@ -170,7 +170,7 @@ The rule that matters is the boundary: nothing under engine may import pygame, a
 
 ## Feature map
 
-The map lists all 167 agreed features in 18 systems. 24 of them were added on 1 January 2027 and sit at the end of their tables. Each row names what the feature depends on, the algorithm behind it where there is one, and the lesson that delivers it.
+The map lists all 168 agreed features in 18 systems. 25 of them were added in the first days of January 2027 and sit at the end of their tables. Each row names what the feature depends on, the algorithm behind it where there is one, and the lesson that delivers it.
 
 ### World
 
@@ -215,6 +215,7 @@ The map lists all 167 agreed features in 18 systems. 24 of them were added on 1 
 | Firewood and warmth | Burned wood is gone, and cold is a need in winter met by fire, a house or warm clothes | Seasons | Timers | 7 |
 | Wells and watering | A well lets a village away from the river drink, and watered soil grows crops faster | Stock of goods | - | 7, 8 |
 | Recipes as data | One table says what is made from what, where, and with how much work | Food chain | Data table, goal planning | 17 |
+| Crop calendar | Each crop has its own months for sowing and harvest, read from one table, so harvests spread over the year | Seasons | Data table | 7 |
 
 ### Buildings
 

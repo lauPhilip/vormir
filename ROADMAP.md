@@ -341,6 +341,23 @@ Crops stop growing in winter, so food must be stored in advance. Work out the se
 | A small event deck | A shuffled, seeded pile of a few events, such as a storm, a blight and a good year. The full deck comes in Lesson 19 |
 | Let the computer tune the numbers | Run hundreds of villages with different values and search for the set where about half survive the winter. Start with hill climbing |
 
+**A crop calendar, added on 2 January 2027.** Today there is one crop, and it can be planted at any time. With a calendar, every crop has its own window in the year: when it is sown, how long it grows and when it is ready. Harvests then spread over the year, he has to choose what to plant, and a wrong choice in April shows up as hunger in October. It also gives winter a second act, the hungry gap in early spring before the first crop is ready.
+
+Do not write a class for each crop. Turn `Wheat` into one general `Crop` that reads its numbers from a table, so adding a crop means adding a row. Your existing tests will tell you if the change broke anything. Start with three or four crops and balance them before adding more.
+
+| Crop | Season | Sow from | Ready by | Food |
+|---|---|---|---|---|
+| Lettuce | Cool | January | May | Little, but early |
+| Peas | Cool | February | June | Some |
+| Wheat | Warm | April | September | A lot, and it stores well |
+| Cabbage | Cool | July | November | Some, and late |
+
+The split into cool and warm crops starts to matter in Lesson 19, when each biome has its own temperature. The clock in the top bar shows the month. The learning quest "What to plant" in the menu becomes a real problem once there is a calendar.
+
+**Prove these with tests too.** A crop cannot be sown outside its months. Two crops sown on the same day are ready on different days. Adding a row to the table gives a new crop without any new code.
+
+Each new crop needs its own art: three or four growth stages and an item. Only wheat and one generic crop have them today, so the others are still to draw, with `assets/generate_sprites_2027_01.py` as the model.
+
 ## Lesson 8: Wood and houses
 
 Add trees, wood, and a house that takes several steps: choose a spot, fetch the wood, then build for a few days. A building site must remember its progress if the farmer leaves to eat.
@@ -791,7 +808,7 @@ The sprite folder was checked against this roadmap on 1 January 2027, and the mi
 | `item_mushroom`, `item_thatch`, `item_clothes` and `item_bucket` | Gathered goods and warmth | Lessons 6 to 18 |
 | `item_crystal` | Trade from the caves | Lesson 20 |
 
-Only the 3D globe in Lesson 24 still has no art, because all current sprites are square 16-pixel tiles. The need bars and the highlight on a household's land are drawn in code and need no art.
+Only the 3D globe in Lesson 24 still has no art, because all current sprites are square 16-pixel tiles. The crops of the calendar in Lesson 7, other than wheat, are also still to draw. The need bars and the highlight on a household's land are drawn in code and need no art.
 
 Carrying poses with food, a log and a stone exist in the plain `villagers/` set, along with working poses with an axe, a hoe and a pickaxe. The regional outfits have none of these, but each regional role already holds its own tool, so the woodcutter has an axe and the stonecutter a pick.
 
