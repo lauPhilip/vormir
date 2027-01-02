@@ -20,11 +20,15 @@ class World:
     width: int
     height: int
     crops: dict = field(default_factory=dict)
+    soil: set = field(default_factory=set)
     farmer: Farmer = field(default_factory=starting_farmer)
     food: int = 0
     
     def plant(self, x, y):
         self.crops[(x,y)] = Wheat(growth_time=3)
+    
+    def add_soil(self, x,y):
+        self.soil.add((x,y))
         
     def tick(self):
         for crop in self.crops.values():

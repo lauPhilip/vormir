@@ -140,3 +140,12 @@ def test_hungry_farmer_eats_and_does_not_start_a_harvest():
     world.tick()                      
     assert world.farmer.action == "eat"               
     assert world.farmer.task is None                
+    
+def test_new_world_has_no_soil():
+    world = World(width=10,height=10)
+    assert world.soil == set()
+    
+def test_add_soil_makes_a_tile_soil():
+    world = World(width=10, height=10)
+    world.add_soil(2,1)
+    assert (2,1) in world.soil
