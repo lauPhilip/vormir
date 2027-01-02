@@ -130,3 +130,13 @@ def test_farmer_wakes_up_fresh_after_sleeping():
         world.tick()
     assert world.farmer.tiredness == 0                  
     assert world.farmer.task is None        
+    
+def test_hungry_farmer_eats_and_does_not_start_a_harvest():
+    world = World(width=10, height=10, food=5)
+    world.plant(4, 0)
+    world.tick()
+    world.tick()                      
+    world.farmer.hunger = 90
+    world.tick()                      
+    assert world.farmer.action == "eat"               
+    assert world.farmer.task is None                

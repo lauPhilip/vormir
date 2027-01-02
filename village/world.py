@@ -38,9 +38,9 @@ class World:
                 self.farmer.eat()
             if action == "sleep":
                 self.farmer.task = Task(kind="sleep",target=(self.farmer.x,self.farmer.y), work_left=SLEEP_TIME)
-        target = self.nearest_ripe_wheat(self.farmer.x, self.farmer.y)
-        if self.farmer.task is None and target is not None:
-            self.farmer.task = Task(kind="harvest", target=target,work_left=2)
+            if action == "harvest":
+                target = self.nearest_ripe_wheat(self.farmer.x, self.farmer.y)
+                self.farmer.task = Task(kind="harvest", target=target,work_left=2)      
         task = self.farmer.task
         if task is not None:
             if task.target == (self.farmer.x, self.farmer.y):
