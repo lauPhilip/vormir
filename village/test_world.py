@@ -114,3 +114,10 @@ def test_farmer_remembers_what_he_chose():
     world.farmer.hunger = 90
     world.tick()
     assert world.farmer.action == "eat"    
+    
+def test_tired_farmer_gets_a_sleep_task():
+    world = World(width=10,height=10)
+    world.farmer.tiredness = 90
+    world.tick()
+    assert world.farmer.task.kind == "sleep"
+    assert world.farmer.task.target == (0,0)

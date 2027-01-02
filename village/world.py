@@ -13,6 +13,7 @@ def starting_farmer():
     return Farmer(0,0)
 
 COST_OF_MEAL = 1
+SLEEP_TIME = 5
 
 @dataclass
 class World:
@@ -35,6 +36,8 @@ class World:
             if action == "eat":
                 self.food -= COST_OF_MEAL
                 self.farmer.eat()
+            if action == "sleep":
+                self.farmer.task = Task(kind="sleep",target=(self.farmer.x,self.farmer.y), work_left=SLEEP_TIME)
         target = self.nearest_ripe_wheat(self.farmer.x, self.farmer.y)
         if self.farmer.task is None and target is not None:
             self.farmer.task = Task(kind="harvest", target=target,work_left=2)
